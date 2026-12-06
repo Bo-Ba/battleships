@@ -36,7 +36,8 @@ internal data class CellSet(val low: Long, val high: Long) {
 
     operator fun minus(other: CellSet): CellSet = CellSet(low and other.low.inv(), high and other.high.inv())
 
-    fun cells(): List<Int> = (0 until CELL_COUNT).filter { it in this }
+    val cells: List<Int>
+        get() = (0 until CELL_COUNT).filter { it in this }
 
     companion object {
         val EMPTY = CellSet(0L, 0L)

@@ -42,7 +42,7 @@ class CellsTest {
         assertFalse(0 in set)
         assertFalse(62 in set)
         assertFalse(65 in set)
-        assertEquals(listOf(63, 64, 99), set.cells())
+        assertEquals(listOf(63, 64, 99), set.cells)
     }
 
     @Test
@@ -70,6 +70,6 @@ class CellsTest {
         assertTrue(CellSet.EMPTY.isEmpty())
         assertFalse(CellSet.of(0).isEmpty())
         assertFalse(CellSet.of(99).isEmpty())
-        assertEquals(emptyList(), CellSet.EMPTY.cells())
+        assertEquals(emptyList(), CellSet.EMPTY.cells)
     }
 }

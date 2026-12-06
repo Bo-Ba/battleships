@@ -11,9 +11,9 @@ internal class Placement(val ship: ShipPlacement) {
         require(ship.fitsOnBoard()) { "Ship $ship does not fit on the board" }
     }
 
-    val cells: IntArray = ship.positions().map { it.toCell() }.toIntArray()
+    val cells: IntArray = ship.positions.map { it.toCell() }.toIntArray()
     val cellSet: CellSet = CellSet.of(*cells)
-    val halo: CellSet = cellSetOf(ship.positions().flatMap { it.positionsSharingAnEdge }) - cellSet
+    val halo: CellSet = cellSetOf(ship.positions.flatMap { it.positionsSharingAnEdge }) - cellSet
     val footprint: CellSet = cellSet + halo
 }
 
@@ -34,15 +34,15 @@ internal object PlacementCatalog {
             .map { Placement(it) }
 }
 
-private fun ShipPlacement.positions(): List<Position> =
-    (0 until size).map { offset ->
+private val ShipPlacement.positions: List<Position>
+    get() = (0 until size).map { offset ->
         when (direction) {
             Direction.HORIZONTAL -> Position(position.x + offset, position.y)
             Direction.VERTICAL -> Position(position.x, position.y + offset)
         }
     }
 
-private fun ShipPlacement.fitsOnBoard(): Boolean = positions().all { it.isOnBoard() }
+private fun ShipPlacement.fitsOnBoard(): Boolean = positions.all { it.isOnBoard() }
 
 private val Position.positionsSharingAnEdge: List<Position>
     get() = listOf(Position(x - 1, y), Position(x + 1, y), Position(x, y - 1), Position(x, y + 1))

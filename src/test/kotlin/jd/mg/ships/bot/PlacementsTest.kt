@@ -58,7 +58,7 @@ class PlacementsTest {
                 Position(4, 4), Position(5, 4), Position(6, 4),
                 Position(4, 6), Position(5, 6), Position(6, 6),
             ),
-            positions(halo.cells().toIntArray()).toSet(),
+            positions(halo.cells.toIntArray()).toSet(),
         )
     }
 
@@ -73,10 +73,10 @@ class PlacementsTest {
 
     @Test
     fun `the halo shrinks along the edge and in the corner`() {
-        assertEquals(8, Placement(ship(3, 4, 5, horizontal = true)).halo.cells().size)
-        assertEquals(7, Placement(ship(5, 2, 0, horizontal = true)).halo.cells().size)
-        assertEquals(6, Placement(ship(5, 0, 0, horizontal = true)).halo.cells().size)
-        assertEquals(6, Placement(ship(4, 0, 3, horizontal = false)).halo.cells().size)
+        assertEquals(8, Placement(ship(3, 4, 5, horizontal = true)).halo.cells.size)
+        assertEquals(7, Placement(ship(5, 2, 0, horizontal = true)).halo.cells.size)
+        assertEquals(6, Placement(ship(5, 0, 0, horizontal = true)).halo.cells.size)
+        assertEquals(6, Placement(ship(4, 0, 3, horizontal = false)).halo.cells.size)
     }
 
     @Test
@@ -92,7 +92,7 @@ class PlacementsTest {
     fun `no placement has its own cells in its halo`() {
         (2..5).flatMap { PlacementCatalog.forSize(it) }.forEach {
             assertFalse(it.halo.intersects(it.cellSet), "${it.ship} overlaps its halo")
-            assertEquals(it.ship.size, it.cellSet.cells().size, "${it.ship} has a wrong cell set")
+            assertEquals(it.ship.size, it.cellSet.cells.size, "${it.ship} has a wrong cell set")
         }
     }
 

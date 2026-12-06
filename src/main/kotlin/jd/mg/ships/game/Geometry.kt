@@ -8,8 +8,8 @@ internal const val BOARD_SIZE = 10
 
 internal fun Position.isOnBoard(): Boolean = x in 0 until BOARD_SIZE && y in 0 until BOARD_SIZE
 
-private fun Position.edgeNeighbours(): List<Position> =
-    listOf(Position(x - 1, y), Position(x + 1, y), Position(x, y - 1), Position(x, y + 1))
+private val Position.positionsSharingAnEdge: List<Position>
+    get() = listOf(Position(x - 1, y), Position(x + 1, y), Position(x, y - 1), Position(x, y + 1))
 
 internal class Ship(val placement: ShipPlacement) {
     val cells: Set<Position> =
@@ -24,5 +24,6 @@ internal class Ship(val placement: ShipPlacement) {
 
     fun overlaps(other: Ship): Boolean = cells.any { it in other.cells }
 
-    fun sharesEdgeWith(other: Ship): Boolean = cells.any { cell -> cell.edgeNeighbours().any { it in other.cells } }
+    fun sharesEdgeWith(other: Ship): Boolean =
+        cells.any { cell -> cell.positionsSharingAnEdge.any { it in other.cells } }
 }

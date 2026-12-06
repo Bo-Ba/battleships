@@ -55,8 +55,5 @@ internal class FleetPlanner(private val random: Random, private val maxAttempts:
     }
 }
 
-private val Placement.footprint: CellSet
-    get() = cellSet + halo
-
 private fun Placement.overlaps(blockedLow: Long, blockedHigh: Long): Boolean =
     (cellSet.low and blockedLow) != 0L || (cellSet.high and blockedHigh) != 0L

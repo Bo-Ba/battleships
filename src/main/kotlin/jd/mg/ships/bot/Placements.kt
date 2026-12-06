@@ -13,7 +13,8 @@ internal class Placement(val ship: ShipPlacement) {
 
     val cells: IntArray = ship.positions().map { it.toCell() }.toIntArray()
     val cellSet: CellSet = CellSet.of(*cells)
-    val halo: CellSet = cellSetOf(ship.positions().flatMap { it.edgeNeighbours() }) - cellSet
+    val halo: CellSet = cellSetOf(ship.positions().flatMap { it.positionsSharingAnEdge }) - cellSet
+    val footprint: CellSet = cellSet + halo
 }
 
 internal object PlacementCatalog {
@@ -43,8 +44,8 @@ private fun ShipPlacement.positions(): List<Position> =
 
 private fun ShipPlacement.fitsOnBoard(): Boolean = positions().all { it.isOnBoard() }
 
-private fun Position.edgeNeighbours(): List<Position> =
-    listOf(Position(x - 1, y), Position(x + 1, y), Position(x, y - 1), Position(x, y + 1))
+private val Position.positionsSharingAnEdge: List<Position>
+    get() = listOf(Position(x - 1, y), Position(x + 1, y), Position(x, y - 1), Position(x, y + 1))
 
 private fun cellSetOf(positions: List<Position>): CellSet =
     positions.filter { it.isOnBoard() }.fold(CellSet.EMPTY) { set, position -> set + position.toCell() }

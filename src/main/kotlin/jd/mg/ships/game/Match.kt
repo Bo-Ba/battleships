@@ -10,12 +10,6 @@ import kotlin.time.Duration.Companion.nanoseconds
 private const val INVALID_MOVES_TO_LOSE = 3
 private val MOVE_TIME_LIMIT = 500.milliseconds
 
-internal val Player.opponent: Player
-    get() = when (this) {
-        Player.ONE -> Player.TWO
-        Player.TWO -> Player.ONE
-    }
-
 internal class Match(
     private val playerOne: Bot,
     private val playerTwo: Bot,

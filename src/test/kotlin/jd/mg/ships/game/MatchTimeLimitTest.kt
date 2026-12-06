@@ -83,6 +83,20 @@ class MatchTimeLimitTest {
         assertEquals(emptyList(), two.offeredPositions)
     }
 
+    @Test
+    fun `an exception from onShotResult after the last ship sinks does not undo the win`() {
+        val lastShipCell = cellsOf(FLEET_TWO).last()
+        val one = ScriptedBot(replies(FLEET_ONE), replies(cellsOf(FLEET_TWO))) { shot ->
+            if (shot.position == lastShipCell) throw IllegalStateException("bot bug")
+        }
+        val two = ScriptedBot(replies(FLEET_TWO), replies(waterAround(FLEET_ONE).take(29)))
+
+        val ended = matchBetween(one, two, recorder, clock = clock).play()
+
+        assertEquals(MatchEnded(Player.ONE, EndReason.ALL_SHIPS_SUNK), ended)
+        assertEquals(ended, recorder.events.last())
+    }
+
     private fun <T> taking(duration: Duration, answer: T): Reply<T> = {
         clock.advanceBy(duration)
         answer

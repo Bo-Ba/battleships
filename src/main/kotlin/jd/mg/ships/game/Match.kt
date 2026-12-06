@@ -73,10 +73,9 @@ internal class Match(
             when (move) {
                 is Outcome.Completed -> {
                     listener.onEvent(MatchEvent.ShotFired(shooter, move.value))
-                    if (!deliverResult(bot, move.value)) {
-                        return MatchEvent.MatchEnded(shooter.opponent, EndReason.BOT_FAILURE)
-                    }
+                    val delivered = deliverResult(bot, move.value)
                     if (target.allSunk) return MatchEvent.MatchEnded(shooter, EndReason.ALL_SHIPS_SUNK)
+                    if (!delivered) return MatchEvent.MatchEnded(shooter.opponent, EndReason.BOT_FAILURE)
                 }
                 is Outcome.Forfeited -> return MatchEvent.MatchEnded(shooter.opponent, move.reason)
             }

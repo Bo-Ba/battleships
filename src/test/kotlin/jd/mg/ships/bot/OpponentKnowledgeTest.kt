@@ -51,17 +51,26 @@ class OpponentKnowledgeTest {
     }
 
     @Test
+    fun `a shot leaves the earlier knowledge unchanged`() {
+        val before = knowledgeAfter(hit(1, 5))
+
+        before.after(miss(4, 4))
+
+        assertEquals(knowledgeAfter(hit(1, 5)), before)
+    }
+
+    @Test
     fun `a sink without the sunk ship is rejected`() {
         val knowledge = OpponentKnowledge()
 
-        assertFailsWith<IllegalArgumentException> { knowledge.record(Shot(Position(4, 3), ShotResult.SUNK)) }
+        assertFailsWith<IllegalArgumentException> { knowledge.after(Shot(Position(4, 3), ShotResult.SUNK)) }
     }
 
     @Test
     fun `a sink of a size that is no longer remaining is rejected`() {
         val knowledge = knowledgeAfter(sunk(0, 0, horizontal(5, 0, 0)))
 
-        assertFailsWith<IllegalArgumentException> { knowledge.record(sunk(0, 9, horizontal(5, 0, 9))) }
+        assertFailsWith<IllegalArgumentException> { knowledge.after(sunk(0, 9, horizontal(5, 0, 9))) }
     }
 
     @Test

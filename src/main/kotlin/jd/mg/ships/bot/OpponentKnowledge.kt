@@ -1,35 +1,34 @@
 package jd.mg.ships.bot
 
 import jd.mg.ships.tournament.api.Shot
-import jd.mg.ships.tournament.api.ShotResult
+import jd.mg.ships.tournament.api.ShotResult.HIT
+import jd.mg.ships.tournament.api.ShotResult.MISS
+import jd.mg.ships.tournament.api.ShotResult.SUNK
 
-internal class OpponentKnowledge {
-    var misses: CellSet = CellSet.EMPTY
-        private set
-    var unresolvedHits: CellSet = CellSet.EMPTY
-        private set
-    var sunkCells: CellSet = CellSet.EMPTY
-        private set
-    var remainingSizes: List<Int> = FLEET_SHIP_SIZES
-        private set
-
-    fun record(shot: Shot) {
+internal data class OpponentKnowledge(
+    val misses: CellSet = CellSet.EMPTY,
+    val unresolvedHits: CellSet = CellSet.EMPTY,
+    val sunkCells: CellSet = CellSet.EMPTY,
+    val remainingSizes: List<Int> = FLEET_SHIP_SIZES,
+) {
+    fun after(shot: Shot): OpponentKnowledge =
         when (shot.result) {
-            ShotResult.MISS -> misses += shot.position.toCell()
-            ShotResult.HIT -> unresolvedHits += shot.position.toCell()
-            ShotResult.SUNK -> recordSunk(shot)
+            MISS -> copy(misses = misses + shot.position.toCell())
+            HIT -> copy(unresolvedHits = unresolvedHits + shot.position.toCell())
+            SUNK -> afterSinking(shot)
         }
-    }
 
     fun isPossible(placement: Placement): Boolean =
         !placement.cellSet.intersects(misses + sunkCells) && !placement.halo.intersects(unresolvedHits + sunkCells)
 
-    private fun recordSunk(shot: Shot) {
+    private fun afterSinking(shot: Shot): OpponentKnowledge {
         val ship = requireNotNull(shot.sunkShip) { "The sunk result at ${shot.position} names no ship" }
         require(ship.size in remainingSizes) { "No ship of size ${ship.size} is left to sink" }
         val shipCells = Placement(ship).cellSet
-        unresolvedHits -= shipCells
-        sunkCells += shipCells
-        remainingSizes = remainingSizes - ship.size
+        return copy(
+            unresolvedHits = unresolvedHits - shipCells,
+            sunkCells = sunkCells + shipCells,
+            remainingSizes = remainingSizes - ship.size,
+        )
     }
 }

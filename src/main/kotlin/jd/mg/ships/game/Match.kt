@@ -57,8 +57,28 @@ internal class Match(
         return Outcome.Completed(fleet.toList())
     }
 
-    private fun shootUntilAllSunk(boards: Map<Player, Board>): MatchEvent.MatchEnded =
-        MatchEvent.MatchEnded(Player.ONE, EndReason.ALL_SHIPS_SUNK)
+    private fun shootUntilAllSunk(boards: Map<Player, Board>): MatchEvent.MatchEnded {
+        var shooter = tossCoin()
+        while (true) {
+            val bot = botOf(shooter)
+            val target = boards.getValue(shooter.opponent)
+            val move = requestMove(
+                ask = { bot.chooseShot(target.availablePositions()) },
+                accept = target::shoot,
+            )
+            when (move) {
+                is Outcome.Completed -> {
+                    listener.onEvent(MatchEvent.ShotFired(shooter, move.value))
+                    bot.onShotResult(move.value)
+                    if (target.allSunk) return MatchEvent.MatchEnded(shooter, EndReason.ALL_SHIPS_SUNK)
+                }
+                is Outcome.Forfeited -> return MatchEvent.MatchEnded(shooter.opponent, move.reason)
+            }
+            shooter = shooter.opponent
+        }
+    }
+
+    private fun tossCoin(): Player = if (random.nextBoolean()) Player.ONE else Player.TWO
 
     private fun <T : Any, R : Any> requestMove(ask: () -> T, accept: (T) -> R?): Outcome<R> {
         repeat(INVALID_MOVES_TO_LOSE) {

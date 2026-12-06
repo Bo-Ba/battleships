@@ -37,6 +37,20 @@ internal val FLEET_TWO = listOf(
 
 internal val OFF_BOARD = Position(-1, -1)
 
+internal val ALL_POSITIONS_ROW_BY_ROW = (0 until 10).flatMap { y -> (0 until 10).map { x -> Position(x, y) } }
+
+internal fun cellsOf(fleet: List<ShipPlacement>): List<Position> =
+    fleet.flatMap { ship ->
+        List(ship.size) { offset ->
+            when (ship.direction) {
+                HORIZONTAL -> Position(ship.position.x + offset, ship.position.y)
+                VERTICAL -> Position(ship.position.x, ship.position.y + offset)
+            }
+        }
+    }
+
+internal fun waterAround(fleet: List<ShipPlacement>): List<Position> = ALL_POSITIONS_ROW_BY_ROW - cellsOf(fleet).toSet()
+
 internal typealias Reply<T> = () -> T
 
 internal fun <T> replies(values: List<T>): List<Reply<T>> = values.map { value -> { value } }

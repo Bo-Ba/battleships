@@ -112,6 +112,14 @@ class FleetRulesTest {
         )
     }
 
+    @Test
+    fun `a size far beyond the board is not available`() {
+        assertEquals(
+            PlacementViolation.SIZE_NOT_AVAILABLE,
+            violationOnEmptyBoard(ShipPlacement(Int.MAX_VALUE, Position(0, 0), HORIZONTAL)),
+        )
+    }
+
     private fun violationOnEmptyBoard(ship: ShipPlacement): PlacementViolation? =
         FleetRules.violationOf(ship, emptyList(), fullFleetSizes)
 }

@@ -13,10 +13,10 @@ internal object FleetRules {
         acceptedShips: List<ShipPlacement>,
         remainingSizes: List<Int>,
     ): PlacementViolation? {
+        if (ship.size !in remainingSizes) return PlacementViolation.SIZE_NOT_AVAILABLE
         val candidate = Ship(ship)
         val accepted = acceptedShips.map { Ship(it) }
         return when {
-            ship.size !in remainingSizes -> PlacementViolation.SIZE_NOT_AVAILABLE
             !candidate.fitsOnBoard() -> PlacementViolation.OUT_OF_BOUNDS
             accepted.any { it.overlaps(candidate) } -> PlacementViolation.OVERLAP
             accepted.any { it.sharesEdgeWith(candidate) } -> PlacementViolation.SHARED_EDGE

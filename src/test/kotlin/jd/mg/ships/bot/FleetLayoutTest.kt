@@ -8,6 +8,7 @@ import kotlin.math.abs
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
@@ -46,6 +47,49 @@ class FleetLayoutTest {
         val meanRingCells = (1..1000).map { ringCellCount(layout.plan(emptyList(), FLEET_SHIP_SIZES)) }.average()
 
         assertTrue(meanRingCells in 13.0..14.0, "mean ship cells on the outer ring: $meanRingCells")
+    }
+
+    @Test
+    fun `the sequential fallback plans a legal fleet`() {
+        repeat(200) { seed ->
+            val ships = FleetLayout(Random(seed), maxAttempts = 0).plan(emptyList(), FLEET_SHIP_SIZES)
+
+            assertEquals(FLEET_SHIP_SIZES, ships.map { it.size }, "seed $seed")
+            assertLegalLayout(ships, "seed $seed")
+        }
+    }
+
+    @Test
+    fun `uniform draws keep clear of the fixed ships`() {
+        repeat(50) { seed -> assertPlansAroundFixedShips(FleetLayout(Random(seed)), "seed $seed") }
+    }
+
+    @Test
+    fun `the sequential fallback keeps clear of the fixed ships`() {
+        repeat(50) { seed -> assertPlansAroundFixedShips(FleetLayout(Random(seed), maxAttempts = 0), "seed $seed") }
+    }
+
+    @Test
+    fun `an impossible fleet fails instead of hanging`() {
+        val thirtyCarriers = List(30) { 5 }
+
+        assertFailsWith<IllegalStateException> {
+            FleetLayout(Random(1), maxAttempts = 0).plan(emptyList(), thirtyCarriers)
+        }
+    }
+
+    private fun assertPlansAroundFixedShips(layout: FleetLayout, context: String) {
+        val fixed = listOf(
+            ShipPlacement(5, Position(2, 0), HORIZONTAL),
+            ShipPlacement(4, Position(0, 3), VERTICAL),
+            ShipPlacement(4, Position(4, 5), HORIZONTAL),
+        )
+        val remainingSizes = listOf(3, 3, 3, 2, 2, 2, 2)
+
+        val ships = layout.plan(fixed, remainingSizes)
+
+        assertEquals(remainingSizes, ships.map { it.size }, context)
+        assertLegalLayout(fixed + ships, context)
     }
 
     private fun assertLegalLayout(ships: List<ShipPlacement>, context: String) {

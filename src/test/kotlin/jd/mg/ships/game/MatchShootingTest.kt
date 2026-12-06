@@ -147,6 +147,17 @@ class MatchShootingTest {
     }
 
     @Test
+    fun `an error from chooseShot counts as an invalid move`() {
+        val crashing: Reply<Position> = { throw NotImplementedError("bot bug") }
+        val one = ScriptedBot(replies(FLEET_ONE), listOf(crashing, crashing, crashing))
+
+        val ended = matchBetween(one, ScriptedBot(replies(FLEET_TWO)), recorder).play()
+
+        assertEquals(MatchEnded(Player.TWO, EndReason.INVALID_MOVES), ended)
+        assertEquals(3, one.offeredPositions.size)
+    }
+
+    @Test
     fun `the shot that sinks the last ship wins the match and nothing follows it`() {
         val one = ScriptedBot(replies(FLEET_ONE), replies(cellsOf(FLEET_TWO)))
         val two = ScriptedBot(replies(FLEET_TWO), replies(waterAround(FLEET_ONE).take(29)))

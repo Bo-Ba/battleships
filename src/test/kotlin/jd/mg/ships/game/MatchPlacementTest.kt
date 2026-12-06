@@ -106,6 +106,17 @@ class MatchPlacementTest {
     }
 
     @Test
+    fun `an error from placeShip counts as an invalid move`() {
+        val crashing: Reply<ShipPlacement> = { throw NotImplementedError("bot bug") }
+        val one = ScriptedBot(listOf(crashing, crashing, crashing))
+
+        val ended = matchBetween(one, ScriptedBot(replies(FLEET_TWO)), recorder).play()
+
+        assertEquals(MatchEnded(Player.TWO, EndReason.INVALID_MOVES), ended)
+        assertEquals(3, one.placeShipCalls.size)
+    }
+
+    @Test
     fun `changing the lists a bot receives does not change the engine's view`() {
         val vandal = ListClearingBot(FLEET_ONE)
 

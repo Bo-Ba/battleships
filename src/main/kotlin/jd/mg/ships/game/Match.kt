@@ -100,7 +100,7 @@ internal class Match(
     private fun <T : Any> requestAnswerOrNull(ask: () -> T): T? =
         try {
             ask()
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             null
         }
 
@@ -108,7 +108,7 @@ internal class Match(
         try {
             bot.onShotResult(shot)
             true
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             false
         }
 

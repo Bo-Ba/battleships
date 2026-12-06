@@ -84,6 +84,15 @@ class MatchTimeLimitTest {
     }
 
     @Test
+    fun `an error from onShotResult loses the match`() {
+        val one = ScriptedBot(replies(FLEET_ONE), replies(listOf(corner))) { throw NotImplementedError("bot bug") }
+
+        val ended = matchBetween(one, ScriptedBot(replies(FLEET_TWO)), recorder, clock = clock).play()
+
+        assertEquals(MatchEnded(Player.TWO, EndReason.BOT_FAILURE), ended)
+    }
+
+    @Test
     fun `an exception from onShotResult after the last ship sinks does not undo the win`() {
         val lastShipCell = cellsOf(FLEET_TWO).last()
         val one = ScriptedBot(replies(FLEET_ONE), replies(cellsOf(FLEET_TWO))) { shot ->

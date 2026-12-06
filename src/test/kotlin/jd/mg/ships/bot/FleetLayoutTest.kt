@@ -14,6 +14,7 @@ import kotlin.test.fail
 
 class FleetLayoutTest {
     private val boardRange = 0..9
+    private val planTimeBudgetMillis = 50.0
 
     @Test
     fun `a planned fleet has every ship on the board with no overlap and no shared edge`() {
@@ -78,6 +79,30 @@ class FleetLayoutTest {
         }
     }
 
+    @Test
+    fun `exhausting every attempt and falling back stays within the time budget`() {
+        val start = System.nanoTime()
+        val ships = FleetLayout(AlwaysZeroRandom).plan(emptyList(), FLEET_SHIP_SIZES)
+        val elapsedMillis = millisSince(start)
+
+        assertEquals(FLEET_SHIP_SIZES, ships.map { it.size })
+        assertLegalLayout(ships, "always-zero random")
+        assertTrue(elapsedMillis < planTimeBudgetMillis, "planning took $elapsedMillis ms")
+    }
+
+    @Test
+    fun `the slowest of many seeded plans stays within the time budget`() {
+        val slowestMillis = (0 until 500).maxOf { seed ->
+            val start = System.nanoTime()
+            FleetLayout(Random(seed)).plan(emptyList(), FLEET_SHIP_SIZES)
+            millisSince(start)
+        }
+
+        assertTrue(slowestMillis < planTimeBudgetMillis, "the slowest plan took $slowestMillis ms")
+    }
+
+    private fun millisSince(startNanos: Long): Double = (System.nanoTime() - startNanos) / 1_000_000.0
+
     private fun assertPlansAroundFixedShips(layout: FleetLayout, context: String) {
         val fixed = listOf(
             ShipPlacement(5, Position(2, 0), HORIZONTAL),
@@ -121,4 +146,8 @@ class FleetLayoutTest {
 
     private fun Position.isOnRing(): Boolean =
         x == boardRange.first || x == boardRange.last || y == boardRange.first || y == boardRange.last
+
+    private object AlwaysZeroRandom : Random() {
+        override fun nextBits(bitCount: Int): Int = 0
+    }
 }

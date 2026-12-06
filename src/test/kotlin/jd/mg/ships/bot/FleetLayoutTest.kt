@@ -1,0 +1,80 @@
+package jd.mg.ships.bot
+
+import jd.mg.ships.tournament.api.Direction.HORIZONTAL
+import jd.mg.ships.tournament.api.Direction.VERTICAL
+import jd.mg.ships.tournament.api.Position
+import jd.mg.ships.tournament.api.ShipPlacement
+import kotlin.math.abs
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.fail
+
+class FleetLayoutTest {
+    private val boardRange = 0..9
+
+    @Test
+    fun `a planned fleet has every ship on the board with no overlap and no shared edge`() {
+        repeat(200) { seed ->
+            val ships = FleetLayout(Random(seed)).plan(emptyList(), FLEET_SHIP_SIZES)
+
+            assertEquals(FLEET_SHIP_SIZES, ships.map { it.size }, "seed $seed")
+            assertLegalLayout(ships, "seed $seed")
+        }
+    }
+
+    @Test
+    fun `ships come largest first whatever the order of the requested sizes`() {
+        val ships = FleetLayout(Random(1)).plan(emptyList(), listOf(2, 3, 5, 2, 4, 3, 2, 4, 3, 2))
+
+        assertEquals(FLEET_SHIP_SIZES, ships.map { it.size })
+    }
+
+    @Test
+    fun `the same seed gives the same layout`() {
+        assertEquals(
+            FleetLayout(Random(42)).plan(emptyList(), FLEET_SHIP_SIZES),
+            FleetLayout(Random(42)).plan(emptyList(), FLEET_SHIP_SIZES),
+        )
+    }
+
+    @Test
+    fun `ships sit on the outer ring as often as in a uniformly drawn layout`() {
+        val layout = FleetLayout(Random(2026))
+
+        val meanRingCells = (1..1000).map { ringCellCount(layout.plan(emptyList(), FLEET_SHIP_SIZES)) }.average()
+
+        assertTrue(meanRingCells in 13.0..14.0, "mean ship cells on the outer ring: $meanRingCells")
+    }
+
+    private fun assertLegalLayout(ships: List<ShipPlacement>, context: String) {
+        val positions = ships.map { positionsOf(it) }
+        positions.flatten().forEach { assertTrue(it.isOnBoard(), "$context: $it is off the board") }
+        for (first in ships.indices) {
+            for (second in first + 1 until ships.size) {
+                if (positions[first].any { a -> positions[second].any { b -> overlapOrShareEdge(a, b) } }) {
+                    fail("$context: ${ships[first]} overlaps or shares an edge with ${ships[second]}")
+                }
+            }
+        }
+    }
+
+    private fun ringCellCount(ships: List<ShipPlacement>): Int =
+        ships.flatMap { positionsOf(it) }.count { it.isOnRing() }
+
+    private fun positionsOf(ship: ShipPlacement): List<Position> =
+        (0 until ship.size).map { offset ->
+            when (ship.direction) {
+                HORIZONTAL -> Position(ship.position.x + offset, ship.position.y)
+                VERTICAL -> Position(ship.position.x, ship.position.y + offset)
+            }
+        }
+
+    private fun overlapOrShareEdge(a: Position, b: Position): Boolean = abs(a.x - b.x) + abs(a.y - b.y) <= 1
+
+    private fun Position.isOnBoard(): Boolean = x in boardRange && y in boardRange
+
+    private fun Position.isOnRing(): Boolean =
+        x == boardRange.first || x == boardRange.last || y == boardRange.first || y == boardRange.last
+}

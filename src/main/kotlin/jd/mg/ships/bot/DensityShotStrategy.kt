@@ -4,6 +4,7 @@ import jd.mg.ships.tournament.api.Position
 import kotlin.random.Random
 
 internal class DensityShotStrategy(private val random: Random) : ShotStrategy {
+
     override fun chooseShot(knowledge: OpponentKnowledge, availablePositions: List<Position>): Position {
         val placementsPerCell = countPlacementsPerCell(knowledge)
         return chooseMostCovered(availablePositions, placementsPerCell)

@@ -5,7 +5,7 @@ import kotlin.random.Random
 
 private const val MAX_SEQUENTIAL_RESTARTS = 1000
 
-internal class FleetLayout(private val random: Random, private val maxAttempts: Int = 500_000) {
+internal class FleetPlanner(private val random: Random, private val maxAttempts: Int = 500_000) {
 
     fun plan(placed: List<ShipPlacement>, sizes: List<Int>): List<ShipPlacement> {
         val blocked = placed.fold(CellSet.EMPTY) { cells, ship -> cells + Placement(ship).footprint }

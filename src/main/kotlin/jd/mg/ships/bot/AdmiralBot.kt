@@ -9,13 +9,13 @@ import kotlin.random.Random
 class AdmiralBot internal constructor(random: Random) : Bot {
     constructor() : this(Random.Default)
 
-    private val fleetLayout = FleetLayout(random)
+    private val fleetPlanner = FleetPlanner(random)
     private val shotStrategy: ShotStrategy = DensityShotStrategy(random)
     private var knowledge = OpponentKnowledge()
 
     override fun placeShip(ownFleet: List<ShipPlacement>, remainingShipSizes: List<Int>): ShipPlacement {
         val nextSize = remainingShipSizes.first()
-        return fleetLayout.plan(ownFleet, remainingShipSizes).first { it.size == nextSize }
+        return fleetPlanner.plan(ownFleet, remainingShipSizes).first { it.size == nextSize }
     }
 
     override fun chooseShot(availablePositions: List<Position>): Position =

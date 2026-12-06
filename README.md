@@ -36,7 +36,7 @@ Kompiluje projekt i uruchamia wszystkie testy (około 10 s).
   | `OpponentKnowledge.kt` | wiedza o planszy przeciwnika |
   | `ShotStrategy.kt` | interfejs wyboru strzału |
   | `DensityShotStrategy.kt` | wybór strzału metodą gęstości |
-  | `FleetLayout.kt` | losowanie rozmieszczenia floty |
+  | `FleetPlanner.kt` | losowanie rozmieszczenia floty |
 
 - **Zależności:** tylko kontrakt `jd.mg.ships.tournament.api` (`Bot.kt`) i biblioteka
   standardowa Kotlina. Pilnuje tego test `ArchitectureTest`.

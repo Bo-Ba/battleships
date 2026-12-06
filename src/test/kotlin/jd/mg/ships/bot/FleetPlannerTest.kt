@@ -12,7 +12,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
-class FleetLayoutTest {
+class FleetPlannerTest {
     private val boardRange = 0..9
     private val planTimeBudgetMillis = 50.0
     private val moveTimeLimitMillis = 500.0
@@ -20,7 +20,7 @@ class FleetLayoutTest {
     @Test
     fun `a planned fleet has every ship on the board with no overlap and no shared edge`() {
         repeat(200) { seed ->
-            val ships = FleetLayout(Random(seed)).plan(emptyList(), FLEET_SHIP_SIZES)
+            val ships = FleetPlanner(Random(seed)).plan(emptyList(), FLEET_SHIP_SIZES)
 
             assertEquals(FLEET_SHIP_SIZES, ships.map { it.size }, "seed $seed")
             assertLegalLayout(ships, "seed $seed")
@@ -29,7 +29,7 @@ class FleetLayoutTest {
 
     @Test
     fun `ships come largest first whatever the order of the requested sizes`() {
-        val ships = FleetLayout(Random(1)).plan(emptyList(), listOf(2, 3, 5, 2, 4, 3, 2, 4, 3, 2))
+        val ships = FleetPlanner(Random(1)).plan(emptyList(), listOf(2, 3, 5, 2, 4, 3, 2, 4, 3, 2))
 
         assertEquals(FLEET_SHIP_SIZES, ships.map { it.size })
     }
@@ -37,16 +37,16 @@ class FleetLayoutTest {
     @Test
     fun `the same seed gives the same layout`() {
         assertEquals(
-            FleetLayout(Random(42)).plan(emptyList(), FLEET_SHIP_SIZES),
-            FleetLayout(Random(42)).plan(emptyList(), FLEET_SHIP_SIZES),
+            FleetPlanner(Random(42)).plan(emptyList(), FLEET_SHIP_SIZES),
+            FleetPlanner(Random(42)).plan(emptyList(), FLEET_SHIP_SIZES),
         )
     }
 
     @Test
     fun `ships sit on the outer ring as often as in a uniformly drawn layout`() {
-        val layout = FleetLayout(Random(2026))
+        val planner = FleetPlanner(Random(2026))
 
-        val meanRingCells = (1..1000).map { ringCellCount(layout.plan(emptyList(), FLEET_SHIP_SIZES)) }.average()
+        val meanRingCells = (1..1000).map { ringCellCount(planner.plan(emptyList(), FLEET_SHIP_SIZES)) }.average()
 
         assertTrue(meanRingCells in 13.0..14.0, "mean ship cells on the outer ring: $meanRingCells")
     }
@@ -54,7 +54,7 @@ class FleetLayoutTest {
     @Test
     fun `the sequential fallback plans a legal fleet`() {
         repeat(200) { seed ->
-            val ships = FleetLayout(Random(seed), maxAttempts = 0).plan(emptyList(), FLEET_SHIP_SIZES)
+            val ships = FleetPlanner(Random(seed), maxAttempts = 0).plan(emptyList(), FLEET_SHIP_SIZES)
 
             assertEquals(FLEET_SHIP_SIZES, ships.map { it.size }, "seed $seed")
             assertLegalLayout(ships, "seed $seed")
@@ -63,12 +63,12 @@ class FleetLayoutTest {
 
     @Test
     fun `uniform draws keep clear of the fixed ships`() {
-        repeat(50) { seed -> assertPlansAroundFixedShips(FleetLayout(Random(seed)), "seed $seed") }
+        repeat(50) { seed -> assertPlansAroundFixedShips(FleetPlanner(Random(seed)), "seed $seed") }
     }
 
     @Test
     fun `the sequential fallback keeps clear of the fixed ships`() {
-        repeat(50) { seed -> assertPlansAroundFixedShips(FleetLayout(Random(seed), maxAttempts = 0), "seed $seed") }
+        repeat(50) { seed -> assertPlansAroundFixedShips(FleetPlanner(Random(seed), maxAttempts = 0), "seed $seed") }
     }
 
     @Test
@@ -76,7 +76,7 @@ class FleetLayoutTest {
         val thirtyCarriers = List(30) { 5 }
 
         assertFailsWith<IllegalStateException> {
-            FleetLayout(Random(1), maxAttempts = 0).plan(emptyList(), thirtyCarriers)
+            FleetPlanner(Random(1), maxAttempts = 0).plan(emptyList(), thirtyCarriers)
         }
     }
 
@@ -93,7 +93,7 @@ class FleetLayoutTest {
     fun `the slowest of many seeded plans stays within the time budget`() {
         val slowestMillis = (0 until 500).maxOf { seed ->
             val start = System.nanoTime()
-            FleetLayout(Random(seed)).plan(emptyList(), FLEET_SHIP_SIZES)
+            FleetPlanner(Random(seed)).plan(emptyList(), FLEET_SHIP_SIZES)
             millisSince(start)
         }
 
@@ -102,7 +102,7 @@ class FleetLayoutTest {
 
     private fun millisToExhaustEveryAttempt(): Double {
         val start = System.nanoTime()
-        val ships = FleetLayout(AlwaysZeroRandom).plan(emptyList(), FLEET_SHIP_SIZES)
+        val ships = FleetPlanner(AlwaysZeroRandom).plan(emptyList(), FLEET_SHIP_SIZES)
         val elapsedMillis = millisSince(start)
         assertEquals(FLEET_SHIP_SIZES, ships.map { it.size })
         assertLegalLayout(ships, "always-zero random")
@@ -111,7 +111,7 @@ class FleetLayoutTest {
 
     private fun millisSince(startNanos: Long): Double = (System.nanoTime() - startNanos) / 1_000_000.0
 
-    private fun assertPlansAroundFixedShips(layout: FleetLayout, context: String) {
+    private fun assertPlansAroundFixedShips(planner: FleetPlanner, context: String) {
         val fixed = listOf(
             ShipPlacement(5, Position(2, 0), HORIZONTAL),
             ShipPlacement(4, Position(0, 3), VERTICAL),
@@ -119,7 +119,7 @@ class FleetLayoutTest {
         )
         val remainingSizes = listOf(3, 3, 3, 2, 2, 2, 2)
 
-        val ships = layout.plan(fixed, remainingSizes)
+        val ships = planner.plan(fixed, remainingSizes)
 
         assertEquals(remainingSizes, ships.map { it.size }, context)
         assertLegalLayout(fixed + ships, context)

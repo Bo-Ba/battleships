@@ -4,19 +4,21 @@ import jd.mg.ships.tournament.api.Position
 import kotlin.random.Random
 
 internal class DensityShotStrategy(private val random: Random) : ShotStrategy {
-    override fun chooseShot(knowledge: OpponentKnowledge, availablePositions: List<Position>): Position =
-        densestAvailablePosition(counts(knowledge), availablePositions, random)
+    override fun chooseShot(knowledge: OpponentKnowledge, availablePositions: List<Position>): Position {
+        val placementsPerCell = placementsPerCell(knowledge)
+        return mostCovered(availablePositions, placementsPerCell)
+    }
 
-    fun counts(knowledge: OpponentKnowledge): IntArray {
-        val counts = IntArray(CELL_COUNT)
+    fun placementsPerCell(knowledge: OpponentKnowledge): IntArray {
+        val placementsPerCell = IntArray(CELL_COUNT)
         for (size in knowledge.remainingSizes) {
             for (placement in PlacementCatalog.forSize(size)) {
                 if (isCandidate(placement, knowledge)) {
-                    for (cell in placement.cells) counts[cell]++
+                    for (cell in placement.cells) placementsPerCell[cell]++
                 }
             }
         }
-        return counts
+        return placementsPerCell
     }
 
     private fun isCandidate(placement: Placement, knowledge: OpponentKnowledge): Boolean =
@@ -24,4 +26,18 @@ internal class DensityShotStrategy(private val random: Random) : ShotStrategy {
             (isHunting(knowledge) || placement.cellSet.intersects(knowledge.unresolvedHits))
 
     private fun isHunting(knowledge: OpponentKnowledge): Boolean = knowledge.unresolvedHits.isEmpty()
+
+    private fun mostCovered(positions: List<Position>, placementsPerCell: IntArray): Position {
+        var highestCoverage = Int.MIN_VALUE
+        val mostCovered = mutableListOf<Position>()
+        for (position in positions) {
+            val coverage = placementsPerCell[position.toCell()]
+            if (coverage > highestCoverage) {
+                highestCoverage = coverage
+                mostCovered.clear()
+            }
+            if (coverage == highestCoverage) mostCovered.add(position)
+        }
+        return mostCovered.random(random)
+    }
 }

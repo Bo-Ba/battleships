@@ -14,7 +14,7 @@ class DensityShotStrategyTest {
 
     @Test
     fun `on an empty board a cell counts every placement of every ship over it`() {
-        assertCounts(
+        assertPlacementsPerCell(
             mapOf(
                 Position(0, 0) to 20,
                 Position(1, 0) to 30,
@@ -30,7 +30,7 @@ class DensityShotStrategyTest {
 
     @Test
     fun `a miss removes every placement through it`() {
-        assertCounts(
+        assertPlacementsPerCell(
             mapOf(
                 Position(4, 4) to 0,
                 Position(4, 3) to 39,
@@ -47,7 +47,7 @@ class DensityShotStrategyTest {
 
     @Test
     fun `an unresolved hit counts only the placements through it`() {
-        assertCounts(
+        assertPlacementsPerCell(
             mapOf(
                 Position(1, 4) to 20,
                 Position(1, 6) to 20,
@@ -64,7 +64,7 @@ class DensityShotStrategyTest {
     }
 
     @Test
-    fun `the densest cells beside a hit are chosen with a random tie-break`() {
+    fun `the most covered cells beside a hit are chosen with a random tie-break`() {
         val knowledge = knowledgeAfter(hit(1, 5))
         val available = allPositionsExcept(Position(1, 5))
 
@@ -81,7 +81,7 @@ class DensityShotStrategyTest {
     }
 
     @Test
-    fun `a densest cell that is not available is never chosen`() {
+    fun `a most covered cell that is not available is never chosen`() {
         val knowledge = knowledgeAfter(hit(1, 5))
         val available = allPositionsExcept(Position(1, 5), Position(1, 4), Position(1, 6))
 
@@ -89,7 +89,7 @@ class DensityShotStrategyTest {
     }
 
     @Test
-    fun `with no density left the shot is still one of the available positions`() {
+    fun `with no coverage left the shot is still one of the available positions`() {
         val knowledge = knowledgeAfter(hit(1, 5))
         val available = listOf(Position(9, 0), Position(9, 9))
 
@@ -105,10 +105,10 @@ class DensityShotStrategyTest {
         assertEquals(Position(0, 6), strategy.chooseShot(knowledge, available))
     }
 
-    private fun assertCounts(expected: Map<Position, Int>, knowledge: OpponentKnowledge) {
-        val counts = strategy.counts(knowledge)
+    private fun assertPlacementsPerCell(expected: Map<Position, Int>, knowledge: OpponentKnowledge) {
+        val placementsPerCell = strategy.placementsPerCell(knowledge)
 
-        assertEquals(expected, expected.keys.associateWith { counts[it.toCell()] })
+        assertEquals(expected, expected.keys.associateWith { placementsPerCell[it.toCell()] })
     }
 
     private fun allPositionsExcept(vararg excluded: Position): List<Position> =

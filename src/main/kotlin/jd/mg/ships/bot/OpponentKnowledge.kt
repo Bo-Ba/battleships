@@ -11,17 +11,17 @@ internal data class OpponentKnowledge(
     val sunkCells: CellSet = CellSet.EMPTY,
     val remainingSizes: List<Int> = FLEET_SHIP_SIZES,
 ) {
-    fun after(shot: Shot): OpponentKnowledge =
+    fun updatedWith(shot: Shot): OpponentKnowledge =
         when (shot.result) {
             MISS -> copy(misses = misses + shot.position.toCell())
             HIT -> copy(unresolvedHits = unresolvedHits + shot.position.toCell())
-            SUNK -> afterSinking(shot)
+            SUNK -> updatedWithSunkShip(shot)
         }
 
     fun isPossible(placement: Placement): Boolean =
         !placement.cellSet.intersects(misses + sunkCells) && !placement.halo.intersects(unresolvedHits + sunkCells)
 
-    private fun afterSinking(shot: Shot): OpponentKnowledge {
+    private fun updatedWithSunkShip(shot: Shot): OpponentKnowledge {
         val ship = requireNotNull(shot.sunkShip) { "The sunk result at ${shot.position} names no ship" }
         require(ship.size in remainingSizes) { "No ship of size ${ship.size} is left to sink" }
         val shipCells = Placement(ship).cellSet

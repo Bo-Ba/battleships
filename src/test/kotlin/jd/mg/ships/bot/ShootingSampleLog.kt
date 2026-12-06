@@ -28,7 +28,10 @@ internal object ShootingSampleLog {
         return when (result) {
             "miss" -> Shot(position, ShotResult.MISS)
             "hit" -> Shot(position, ShotResult.HIT)
-            else -> Shot(position, ShotResult.SUNK, playerOneFleet.single { position.toCell() in Placement(it).cellSet })
+            else -> {
+                val sunkShip = playerOneFleet.single { position.toCell() in Placement(it).cellSet }
+                Shot(position, ShotResult.SUNK, sunkShip)
+            }
         }
     }
 }

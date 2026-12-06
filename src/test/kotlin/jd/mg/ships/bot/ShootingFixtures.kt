@@ -18,7 +18,7 @@ internal object ShootingFixtures {
     fun vertical(size: Int, x: Int, y: Int): ShipPlacement = ShipPlacement(size, Position(x, y), Direction.VERTICAL)
 
     fun knowledgeAfter(vararg shots: Shot): OpponentKnowledge =
-        shots.fold(OpponentKnowledge()) { knowledge, shot -> knowledge.after(shot) }
+        shots.fold(OpponentKnowledge()) { knowledge, shot -> knowledge.updatedWith(shot) }
 
     fun cellsAt(vararg positions: Position): CellSet = CellSet.of(*positions.map { it.toCell() }.toIntArray())
 }

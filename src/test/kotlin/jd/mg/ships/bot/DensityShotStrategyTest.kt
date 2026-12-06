@@ -106,7 +106,7 @@ class DensityShotStrategyTest {
     }
 
     private fun assertPlacementsPerCell(expected: Map<Position, Int>, knowledge: OpponentKnowledge) {
-        val placementsPerCell = strategy.placementsPerCell(knowledge)
+        val placementsPerCell = strategy.countPlacementsPerCell(knowledge)
 
         assertEquals(expected, expected.keys.associateWith { placementsPerCell[it.toCell()] })
     }

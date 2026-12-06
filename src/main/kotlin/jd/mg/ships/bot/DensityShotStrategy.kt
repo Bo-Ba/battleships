@@ -5,11 +5,11 @@ import kotlin.random.Random
 
 internal class DensityShotStrategy(private val random: Random) : ShotStrategy {
     override fun chooseShot(knowledge: OpponentKnowledge, availablePositions: List<Position>): Position {
-        val placementsPerCell = placementsPerCell(knowledge)
-        return mostCovered(availablePositions, placementsPerCell)
+        val placementsPerCell = countPlacementsPerCell(knowledge)
+        return chooseMostCovered(availablePositions, placementsPerCell)
     }
 
-    fun placementsPerCell(knowledge: OpponentKnowledge): IntArray {
+    fun countPlacementsPerCell(knowledge: OpponentKnowledge): IntArray {
         val placementsPerCell = IntArray(CELL_COUNT)
         for (size in knowledge.remainingSizes) {
             for (placement in PlacementCatalog.forSize(size)) {
@@ -27,7 +27,7 @@ internal class DensityShotStrategy(private val random: Random) : ShotStrategy {
 
     private fun isHunting(knowledge: OpponentKnowledge): Boolean = knowledge.unresolvedHits.isEmpty()
 
-    private fun mostCovered(positions: List<Position>, placementsPerCell: IntArray): Position {
+    private fun chooseMostCovered(positions: List<Position>, placementsPerCell: IntArray): Position {
         var highestCoverage = Int.MIN_VALUE
         val mostCovered = mutableListOf<Position>()
         for (position in positions) {

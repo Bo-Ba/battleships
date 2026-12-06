@@ -43,8 +43,6 @@ private fun ShipPlacement.positions(): List<Position> =
 
 private fun ShipPlacement.fitsOnBoard(): Boolean = positions().all { it.isOnBoard() }
 
-private fun Position.isOnBoard(): Boolean = x in 0 until BOARD_SIZE && y in 0 until BOARD_SIZE
-
 private fun Position.edgeNeighbours(): List<Position> =
     listOf(Position(x - 1, y), Position(x + 1, y), Position(x, y - 1), Position(x, y + 1))
 

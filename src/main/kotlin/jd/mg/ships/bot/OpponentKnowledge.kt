@@ -21,6 +21,9 @@ internal class OpponentKnowledge {
         }
     }
 
+    fun isPossible(placement: Placement): Boolean =
+        !placement.cellSet.intersects(misses + sunkCells) && !placement.halo.intersects(unresolvedHits + sunkCells)
+
     private fun recordSunk(shot: Shot) {
         val ship = requireNotNull(shot.sunkShip) { "The sunk result at ${shot.position} names no ship" }
         require(ship.size in remainingSizes) { "No ship of size ${ship.size} is left to sink" }

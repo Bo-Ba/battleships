@@ -15,6 +15,8 @@ internal object ShootingFixtures {
 
     fun horizontal(size: Int, x: Int, y: Int): ShipPlacement = ShipPlacement(size, Position(x, y), Direction.HORIZONTAL)
 
+    fun vertical(size: Int, x: Int, y: Int): ShipPlacement = ShipPlacement(size, Position(x, y), Direction.VERTICAL)
+
     fun knowledgeAfter(vararg shots: Shot): OpponentKnowledge {
         val knowledge = OpponentKnowledge()
         shots.forEach { knowledge.record(it) }

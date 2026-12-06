@@ -6,12 +6,15 @@ import jd.mg.ships.bot.ShootingFixtures.horizontal
 import jd.mg.ships.bot.ShootingFixtures.knowledgeAfter
 import jd.mg.ships.bot.ShootingFixtures.miss
 import jd.mg.ships.bot.ShootingFixtures.sunk
+import jd.mg.ships.bot.ShootingFixtures.vertical
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class OpponentKnowledgeTest {
     @Test
@@ -59,5 +62,62 @@ class OpponentKnowledgeTest {
         val knowledge = knowledgeAfter(sunk(0, 0, horizontal(5, 0, 0)))
 
         assertFailsWith<IllegalArgumentException> { knowledge.record(sunk(0, 9, horizontal(5, 0, 9))) }
+    }
+
+    @Test
+    fun `a placement over a miss is impossible`() {
+        val knowledge = knowledgeAfter(miss(4, 4))
+
+        assertFalse(knowledge.isPossible(Placement(horizontal(3, 3, 4))))
+    }
+
+    @Test
+    fun `a placement over a sunk cell is impossible`() {
+        val sunkShip = horizontal(2, 3, 3)
+        val knowledge = knowledgeAfter(hit(3, 3), sunk(4, 3, sunkShip))
+
+        assertFalse(knowledge.isPossible(Placement(sunkShip)))
+    }
+
+    @Test
+    fun `a placement sharing an edge with a sunk ship is impossible`() {
+        val knowledge = knowledgeAfter(hit(3, 3), sunk(4, 3, horizontal(2, 3, 3)))
+
+        assertFalse(knowledge.isPossible(Placement(horizontal(2, 5, 3))))
+    }
+
+    @Test
+    fun `a placement touching a sunk ship only at a corner is possible`() {
+        val knowledge = knowledgeAfter(hit(3, 3), sunk(4, 3, horizontal(2, 3, 3)))
+
+        assertTrue(knowledge.isPossible(Placement(horizontal(2, 5, 4))))
+    }
+
+    @Test
+    fun `a vertical placement through one of two adjacent hits is impossible`() {
+        val knowledge = knowledgeAfter(hit(5, 5), hit(6, 5))
+
+        assertFalse(knowledge.isPossible(Placement(vertical(3, 5, 4))))
+    }
+
+    @Test
+    fun `a placement covering only one of two adjacent hits is impossible`() {
+        val knowledge = knowledgeAfter(hit(5, 5), hit(6, 5))
+
+        assertFalse(knowledge.isPossible(Placement(horizontal(2, 6, 5))))
+    }
+
+    @Test
+    fun `a placement covering both adjacent hits is possible`() {
+        val knowledge = knowledgeAfter(hit(5, 5), hit(6, 5))
+
+        assertTrue(knowledge.isPossible(Placement(horizontal(3, 4, 5))))
+    }
+
+    @Test
+    fun `a placement touching a hit only at a corner is possible`() {
+        val knowledge = knowledgeAfter(hit(5, 5), hit(6, 5))
+
+        assertTrue(knowledge.isPossible(Placement(horizontal(2, 7, 6))))
     }
 }

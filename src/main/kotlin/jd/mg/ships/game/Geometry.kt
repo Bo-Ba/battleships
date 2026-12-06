@@ -8,10 +8,12 @@ internal const val BOARD_SIZE = 10
 
 internal fun Position.isOnBoard(): Boolean = x in 0 until BOARD_SIZE && y in 0 until BOARD_SIZE
 
-internal fun ShipPlacement.cells(): List<Position> =
-    (0 until size).map { offset ->
-        when (direction) {
-            Direction.HORIZONTAL -> Position(position.x + offset, position.y)
-            Direction.VERTICAL -> Position(position.x, position.y + offset)
-        }
-    }
+internal class Ship(val placement: ShipPlacement) {
+    val cells: Set<Position> =
+        (0 until placement.size).map { offset ->
+            when (placement.direction) {
+                Direction.HORIZONTAL -> Position(placement.position.x + offset, placement.position.y)
+                Direction.VERTICAL -> Position(placement.position.x, placement.position.y + offset)
+            }
+        }.toSet()
+}

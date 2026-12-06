@@ -9,7 +9,7 @@ private val ALL_POSITIONS: List<Position> =
     (0 until BOARD_SIZE).flatMap { y -> (0 until BOARD_SIZE).map { x -> Position(x, y) } }
 
 internal class Board(fleet: List<ShipPlacement>) {
-    private val ships = fleet.toList()
+    private val ships = fleet.map { Ship(it) }
     private val shotPositions = mutableSetOf<Position>()
 
     val allSunk: Boolean
@@ -20,9 +20,9 @@ internal class Board(fleet: List<ShipPlacement>) {
     fun shoot(position: Position): Shot? {
         if (!position.isOnBoard() || position in shotPositions) return null
         shotPositions += position
-        val ship = ships.find { position in it.cells() } ?: return Shot(position, ShotResult.MISS)
-        return if (ship.isSunk()) Shot(position, ShotResult.SUNK, ship) else Shot(position, ShotResult.HIT)
+        val ship = ships.find { position in it.cells } ?: return Shot(position, ShotResult.MISS)
+        return if (ship.isSunk()) Shot(position, ShotResult.SUNK, ship.placement) else Shot(position, ShotResult.HIT)
     }
 
-    private fun ShipPlacement.isSunk(): Boolean = cells().all { it in shotPositions }
+    private fun Ship.isSunk(): Boolean = shotPositions.containsAll(cells)
 }

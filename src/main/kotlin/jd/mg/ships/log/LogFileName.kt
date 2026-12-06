@@ -7,5 +7,5 @@ import java.util.Locale
 
 private val fileTimestampFormat = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT)
 
-internal fun logFileName(clock: Clock): String =
+internal fun formatLogFileName(clock: Clock): String =
     "ships-game-${fileTimestampFormat.format(LocalDateTime.now(clock))}.log"

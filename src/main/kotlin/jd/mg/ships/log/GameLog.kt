@@ -22,7 +22,7 @@ internal class GameLog(private val clock: Clock, private val output: Appendable)
 
     private fun onShipPlaced(placed: MatchEvent.ShipPlaced) {
         when (placed.player) {
-            Player.ONE -> write(LogLine.placeShip(now(), placed.ship))
+            Player.ONE -> write(LogLine.formatPlaceShip(readClock(), placed.ship))
             Player.TWO -> enemyShips += placed.ship
         }
     }
@@ -31,22 +31,22 @@ internal class GameLog(private val clock: Clock, private val output: Appendable)
         when (fired.player) {
             Player.ONE -> {
                 totalShots++
-                write(LogLine.shot(now(), fired.shot))
+                write(LogLine.formatShot(readClock(), fired.shot))
             }
 
             Player.TWO -> {
                 enemyTotalShots++
-                write(LogLine.enemyShot(now(), fired.shot))
+                write(LogLine.formatEnemyShot(readClock(), fired.shot))
             }
         }
     }
 
     private fun onMatchEnded(ended: MatchEvent.MatchEnded) {
-        write(LogLine.gameOver(now(), ended.winner, totalShots, enemyTotalShots))
-        enemyShips.forEach { write(LogLine.enemyShip(now(), it)) }
+        write(LogLine.formatGameOver(readClock(), ended.winner, totalShots, enemyTotalShots))
+        enemyShips.forEach { write(LogLine.formatEnemyShip(readClock(), it)) }
     }
 
-    private fun now(): LocalTime = LocalTime.now(clock)
+    private fun readClock(): LocalTime = LocalTime.now(clock)
 
     private fun write(line: String) {
         output.append(line).append("\n")

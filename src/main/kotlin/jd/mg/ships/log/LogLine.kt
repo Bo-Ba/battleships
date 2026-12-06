@@ -13,48 +13,49 @@ import java.util.Locale
 internal object LogLine {
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm:ss.SSS", Locale.ROOT)
 
-    fun placeShip(time: LocalTime, ship: ShipPlacement): String = line(time, "place-ship", shipText(ship))
+    fun formatPlaceShip(time: LocalTime, ship: ShipPlacement): String =
+        formatLine(time, "place-ship", describeShip(ship))
 
-    fun shot(time: LocalTime, shot: Shot): String = line(time, "shot", shotText(shot))
+    fun formatShot(time: LocalTime, shot: Shot): String = formatLine(time, "shot", describeShot(shot))
 
-    fun enemyShot(time: LocalTime, shot: Shot): String = line(time, "enemy-shot", shotText(shot))
+    fun formatEnemyShot(time: LocalTime, shot: Shot): String = formatLine(time, "enemy-shot", describeShot(shot))
 
-    fun gameOver(time: LocalTime, winner: Player, totalShots: Int, enemyTotalShots: Int): String =
-        line(
+    fun formatGameOver(time: LocalTime, winner: Player, totalShots: Int, enemyTotalShots: Int): String =
+        formatLine(
             time,
             "game-over",
-            "result=${outcomeText(winner)} total-shots=$totalShots enemy-total-shots=$enemyTotalShots",
+            "result=${describeOutcome(winner)} total-shots=$totalShots enemy-total-shots=$enemyTotalShots",
         )
 
-    fun enemyShip(time: LocalTime, ship: ShipPlacement): String = line(time, "enemy-ship", shipText(ship))
+    fun formatEnemyShip(time: LocalTime, ship: ShipPlacement): String =
+        formatLine(time, "enemy-ship", describeShip(ship))
 
-    private fun line(time: LocalTime, type: String, details: String): String =
+    private fun formatLine(time: LocalTime, type: String, details: String): String =
         "${timeFormat.format(time)} $type: $details"
 
-    private fun shipText(ship: ShipPlacement): String =
-        "size=${ship.size} pos=${positionText(ship.position)} dir=${directionText(ship.direction)}"
+    private fun describeShip(ship: ShipPlacement): String =
+        "size=${ship.size} pos=${describePosition(ship.position)} dir=${describeDirection(ship.direction)}"
 
-    private fun shotText(shot: Shot): String = "pos=${positionText(shot.position)} result=${resultText(shot)}"
+    private fun describeShot(shot: Shot): String =
+        "pos=${describePosition(shot.position)} result=${describeResult(shot)}"
 
-    private fun positionText(position: Position): String = "(${position.x},${position.y})"
+    private fun describePosition(position: Position): String = "(${position.x},${position.y})"
 
-    private fun directionText(direction: Direction): String = when (direction) {
+    private fun describeDirection(direction: Direction): String = when (direction) {
         Direction.HORIZONTAL -> "horizontal"
         Direction.VERTICAL -> "vertical"
     }
 
-    private fun resultText(shot: Shot): String = when (shot.result) {
+    private fun describeResult(shot: Shot): String = when (shot.result) {
         ShotResult.MISS -> "miss"
         ShotResult.HIT -> "hit"
-        ShotResult.SUNK -> "sunk ship-size=${sunkShipSize(shot)}"
+        ShotResult.SUNK -> "sunk ship-size=${requireSunkShip(shot).size}"
     }
 
-    private fun sunkShipSize(shot: Shot): Int {
-        val sunkShip = requireNotNull(shot.sunkShip) { "Sunk shot at ${shot.position} carries no sunk ship" }
-        return sunkShip.size
-    }
+    private fun requireSunkShip(shot: Shot): ShipPlacement =
+        requireNotNull(shot.sunkShip) { "Sunk shot at ${shot.position} carries no sunk ship" }
 
-    private fun outcomeText(winner: Player): String = when (winner) {
+    private fun describeOutcome(winner: Player): String = when (winner) {
         Player.ONE -> "win"
         Player.TWO -> "loss"
     }

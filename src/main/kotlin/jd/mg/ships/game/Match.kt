@@ -41,7 +41,9 @@ internal class Match(
         while (remainingSizes.isNotEmpty()) {
             val move = requestMove(
                 ask = { bot.placeShip(fleet.toList(), remainingSizes.sortedDescending()) },
-                accept = { ship -> ship.takeIf { FleetRules.violationOf(it, fleet, remainingSizes) == null } },
+                accept = { ship ->
+                    ship.takeIf { FleetRules.judge(it, fleet, remainingSizes) == PlacementVerdict.Accepted }
+                },
             )
             when (move) {
                 is Outcome.Completed -> {

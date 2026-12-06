@@ -89,7 +89,7 @@ internal class Match(
     private fun <T : Any, R : Any> requestMove(ask: () -> T, accept: (T) -> R?): Outcome<R> {
         repeat(INVALID_MOVES_TO_LOSE) {
             val startedAt = nanoTime()
-            val answer = answerOrNull(ask)
+            val answer = requestAnswerOrNull(ask)
             val elapsed = (nanoTime() - startedAt).nanoseconds
             if (elapsed > MOVE_TIME_LIMIT) return Outcome.Forfeited(EndReason.TIME_LIMIT)
             val accepted = answer?.let(accept)
@@ -98,7 +98,7 @@ internal class Match(
         return Outcome.Forfeited(EndReason.INVALID_MOVES)
     }
 
-    private fun <T : Any> answerOrNull(ask: () -> T): T? =
+    private fun <T : Any> requestAnswerOrNull(ask: () -> T): T? =
         try {
             ask()
         } catch (e: Exception) {

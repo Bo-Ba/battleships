@@ -42,6 +42,40 @@ class AdmiralBotTest {
     }
 
     @Test
+    fun `the ten ships the bot places are one drawn layout`() {
+        repeat(20) { seed ->
+            val fleet = placeRemaining(AdmiralBot(Random(seed)), emptyList(), FLEET_SHIP_SIZES)
+
+            assertEquals(FleetPlanner(Random(seed)).plan(emptyList(), FLEET_SHIP_SIZES), fleet, "seed $seed")
+        }
+    }
+
+    @Test
+    fun `a rejected ship is drawn again`() {
+        val drawnAgain = (0 until 20).any { seed ->
+            val bot = AdmiralBot(Random(seed))
+            bot.placeShip(emptyList(), FLEET_SHIP_SIZES) != bot.placeShip(emptyList(), FLEET_SHIP_SIZES)
+        }
+
+        assertTrue(drawnAgain, "the bot offered the rejected ship again for every seed")
+    }
+
+    @Test
+    fun `the fleet placed after a rejection is legal`() {
+        repeat(20) { seed ->
+            val bot = AdmiralBot(Random(seed))
+            val carrier = bot.placeShip(emptyList(), FLEET_SHIP_SIZES)
+            val remainingSizes = FLEET_SHIP_SIZES - carrier.size
+            val rejected = bot.placeShip(listOf(carrier), remainingSizes)
+
+            val fleet = placeRemaining(bot, listOf(carrier), remainingSizes)
+
+            assertEquals(FLEET_SHIP_SIZES, fleet.map { it.size }, "seed $seed")
+            assertNoOverlapOrSharedEdge(fleet, "seed $seed after rejecting $rejected")
+        }
+    }
+
+    @Test
     fun `the only offered position is the shot`() {
         val only = Position(7, 3)
 
@@ -59,6 +93,28 @@ class AdmiralBotTest {
             val next = bot.chooseShot(allPositions - hit)
 
             assertTrue(next == Position(1, 4) || next == Position(1, 6), "seed $seed: next shot $next")
+        }
+    }
+
+    private fun placeRemaining(bot: Bot, ownFleet: List<ShipPlacement>, sizes: List<Int>): List<ShipPlacement> {
+        val fleet = ownFleet.toMutableList()
+        val remainingSizes = sizes.toMutableList()
+        while (remainingSizes.isNotEmpty()) {
+            val ship = bot.placeShip(fleet.toList(), remainingSizes.toList())
+            fleet += ship
+            remainingSizes.remove(ship.size)
+        }
+        return fleet
+    }
+
+    private fun assertNoOverlapOrSharedEdge(fleet: List<ShipPlacement>, context: String) {
+        val placements = fleet.map { Placement(it) }
+        for (first in placements.indices) {
+            for (second in first + 1 until placements.size) {
+                val taken = placements[second].cellSet + placements[second].halo
+                val message = "$context: ${fleet[first]} touches ${fleet[second]}"
+                assertFalse(placements[first].cellSet.intersects(taken), message)
+            }
         }
     }
 }

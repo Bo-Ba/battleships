@@ -11,11 +11,17 @@ class AdmiralBot internal constructor(random: Random) : Bot {
 
     private val fleetPlanner = FleetPlanner(random)
     private val shotStrategy: ShotStrategy = DensityShotStrategy(random)
+    private var plannedShips: List<ShipPlacement> = emptyList()
     private var knowledge = OpponentKnowledge()
 
     override fun placeShip(ownFleet: List<ShipPlacement>, remainingShipSizes: List<Int>): ShipPlacement {
+        if (plannedShips.size != remainingShipSizes.size) {
+            plannedShips = fleetPlanner.plan(ownFleet, remainingShipSizes)
+        }
         val nextSize = remainingShipSizes.first()
-        return fleetPlanner.plan(ownFleet, remainingShipSizes).first { it.size == nextSize }
+        val ship = plannedShips.first { it.size == nextSize }
+        plannedShips = plannedShips - ship
+        return ship
     }
 
     override fun chooseShot(availablePositions: List<Position>): Position =

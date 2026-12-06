@@ -78,17 +78,21 @@ i zaczyna od nowa. Każdy poprawny układ jest wtedy jednakowo prawdopodobny, wi
 przeciwnik nie ma wzorca, który mógłby wykorzystać.
 
 - Udaje się średnio 1 próba na około 120 tysięcy.
-- Jedno wywołanie robi najwyżej 500 tysięcy prób. Potem, w około 1,5% losowań
+- Jedno losowanie robi najwyżej 500 tysięcy prób. Potem, w około 1,5% losowań
   całej floty, ustawia statki po kolei od największego, każdy losowo wśród
   pasujących ustawień.
-- `placeShip` nie pamięta planu. Każde wywołanie losuje pełny układ wokół statków
-  już zaakceptowanych i zwraca statek o pierwszym z pozostałych rozmiarów.
-  Odrzucony statek nie wymaga więc osobnej obsługi.
+- Bot losuje układ raz, przy pierwszym wywołaniu `placeShip`, i pamięta statki
+  jeszcze niewydane. Każde wywołanie wydaje statek o pierwszym z pozostałych
+  rozmiarów.
+- Gdy liczba zapamiętanych statków nie zgadza się z listą rozmiarów od silnika,
+  na przykład po odrzuconym statku, bot losuje resztę floty od nowa wokół statków
+  już zaakceptowanych.
 
 ### Czas ruchu
 
 Limit turnieju to 500 ms na ruch, a cel bota to 50 ms. W testach (90 partii)
-najwolniejszy ruch trwał około 14 ms i było to rozmieszczenie statku. Pierwsze
+najwolniejszy ruch trwał około 14 ms i było to losowanie floty w pierwszym
+wywołaniu `placeShip`. Kolejne statki bot wydaje z pamięci. Pierwsze
 wywołanie na zimnej JVM trwało zwykle około 18 ms, a w najgorszym przypadku
 (500 tysięcy prób i ustawianie po kolei) około 35 ms.
 

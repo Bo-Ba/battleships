@@ -6,7 +6,8 @@ bota przeciwko niemu samemu i zapisuje jej log z perspektywy gracza 1.
 ## Uruchomienie
 
 Do uruchomienia Gradle wystarczy JDK 17 lub nowszy. JDK 26 do kompilacji Gradle
-pobiera sam (toolchain).
+pobiera sam (toolchain). Pierwsze uruchomienie wymaga sieci i trwa kilka minut,
+bo pobiera Gradle, JDK i zależności.
 
 ```bash
 ./gradlew run
@@ -41,7 +42,9 @@ Kompiluje projekt i uruchamia wszystkie testy (około 10 s).
   standardowa Kotlina. Pilnuje tego test `ArchitectureTest`.
 - **Wersja Kotlina:** kod bota nie używa nowszych elementów języka (między innymi
   `sealed interface`, `enum.entries`, `..<`, `kotlin.time`), żeby skompilował się
-  także starszym kompilatorem. Tego też pilnuje `ArchitectureTest`.
+  także starszym kompilatorem. Tego też pilnuje `ArchitectureTest`. Dodatkowo
+  bot został ręcznie zbudowany kompilatorami Kotlina od 1.4.32 do 1.9.25, bez
+  ostrzeżeń.
 - **Stan:** instancja trzyma stan jednej partii, zgodnie z kontraktem.
 
 ## Strategia bota
@@ -74,9 +77,10 @@ rozmiaru. Przy pierwszym nakładaniu lub wspólnej krawędzi odrzuca całą pró
 i zaczyna od nowa. Każdy poprawny układ jest wtedy jednakowo prawdopodobny, więc
 przeciwnik nie ma wzorca, który mógłby wykorzystać.
 
-- Udaje się średnio 1 próba na około 158 tysięcy.
-- Jedno wywołanie robi najwyżej 500 tysięcy prób. Potem, w około 4% losowań,
-  ustawia statki po kolei od największego, każdy losowo wśród pasujących ustawień.
+- Udaje się średnio 1 próba na około 120 tysięcy.
+- Jedno wywołanie robi najwyżej 500 tysięcy prób. Potem, w około 1,5% losowań
+  całej floty, ustawia statki po kolei od największego, każdy losowo wśród
+  pasujących ustawień.
 - `placeShip` nie pamięta planu. Każde wywołanie losuje pełny układ wokół statków
   już zaakceptowanych i zwraca statek o pierwszym z pozostałych rozmiarów.
   Odrzucony statek nie wymaga więc osobnej obsługi.
@@ -85,7 +89,8 @@ przeciwnik nie ma wzorca, który mógłby wykorzystać.
 
 Limit turnieju to 500 ms na ruch, a cel bota to 50 ms. W testach (90 partii)
 najwolniejszy ruch trwał około 14 ms i było to rozmieszczenie statku. Pierwsze
-wywołanie na zimnej JVM trwało w pomiarze około 30 ms.
+wywołanie na zimnej JVM trwało zwykle około 18 ms, a w najgorszym przypadku
+(500 tysięcy prób i ustawianie po kolei) około 35 ms.
 
 ### Rozszerzanie
 

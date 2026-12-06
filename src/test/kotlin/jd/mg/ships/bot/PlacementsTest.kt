@@ -67,7 +67,7 @@ class PlacementsTest {
         val halo = Placement(ship(3, 4, 5, horizontal = true)).halo
 
         listOf(Position(3, 4), Position(7, 4), Position(3, 6), Position(7, 6)).forEach {
-            assertFalse(cellOf(it) in halo, "$it is a corner neighbour")
+            assertFalse(it.toCell() in halo, "$it is a corner neighbour")
         }
     }
 
@@ -84,8 +84,8 @@ class PlacementsTest {
         val endsAtRightEdge = Placement(ship(2, 8, 3, horizontal = true)).halo
         val startsAtLeftEdge = Placement(ship(2, 0, 4, horizontal = true)).halo
 
-        assertFalse(cellOf(Position(0, 4)) in endsAtRightEdge)
-        assertFalse(cellOf(Position(9, 3)) in startsAtLeftEdge)
+        assertFalse(Position(0, 4).toCell() in endsAtRightEdge)
+        assertFalse(Position(9, 3).toCell() in startsAtLeftEdge)
     }
 
     @Test

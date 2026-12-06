@@ -11,7 +11,7 @@ internal class Placement(val ship: ShipPlacement) {
         require(ship.fitsOnBoard()) { "Ship $ship does not fit on the board" }
     }
 
-    val cells: IntArray = ship.positions().map { cellOf(it) }.toIntArray()
+    val cells: IntArray = ship.positions().map { it.toCell() }.toIntArray()
     val cellSet: CellSet = CellSet.of(*cells)
     val halo: CellSet = cellSetOf(ship.positions().flatMap { it.edgeNeighbours() }) - cellSet
 }
@@ -49,4 +49,4 @@ private fun Position.edgeNeighbours(): List<Position> =
     listOf(Position(x - 1, y), Position(x + 1, y), Position(x, y - 1), Position(x, y + 1))
 
 private fun cellSetOf(positions: List<Position>): CellSet =
-    positions.filter { it.isOnBoard() }.fold(CellSet.EMPTY) { set, position -> set + cellOf(position) }
+    positions.filter { it.isOnBoard() }.fold(CellSet.EMPTY) { set, position -> set + position.toCell() }

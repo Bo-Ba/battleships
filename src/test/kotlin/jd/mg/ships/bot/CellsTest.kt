@@ -11,25 +11,25 @@ import kotlin.test.assertTrue
 class CellsTest {
     @Test
     fun `cells are numbered row by row from the top left corner`() {
-        assertEquals(0, cellOf(Position(0, 0)))
-        assertEquals(9, cellOf(Position(9, 0)))
-        assertEquals(10, cellOf(Position(0, 1)))
-        assertEquals(99, cellOf(Position(9, 9)))
+        assertEquals(0, Position(0, 0).toCell())
+        assertEquals(9, Position(9, 0).toCell())
+        assertEquals(10, Position(0, 1).toCell())
+        assertEquals(99, Position(9, 9).toCell())
     }
 
     @Test
     fun `every position survives the round trip through its cell`() {
         for (y in 0 until 10) {
             for (x in 0 until 10) {
-                assertEquals(Position(x, y), positionOf(cellOf(Position(x, y))))
+                assertEquals(Position(x, y), positionOf(Position(x, y).toCell()))
             }
         }
     }
 
     @Test
     fun `positions outside the board have no cell`() {
-        assertFailsWith<IllegalArgumentException> { cellOf(Position(10, 0)) }
-        assertFailsWith<IllegalArgumentException> { cellOf(Position(0, -1)) }
+        assertFailsWith<IllegalArgumentException> { Position(10, 0).toCell() }
+        assertFailsWith<IllegalArgumentException> { Position(0, -1).toCell() }
     }
 
     @Test

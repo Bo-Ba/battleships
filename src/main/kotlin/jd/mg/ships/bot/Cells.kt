@@ -7,11 +7,9 @@ internal const val CELL_COUNT = BOARD_SIZE * BOARD_SIZE
 
 private const val WORD_BITS = 64
 
-internal fun cellOf(position: Position): Int {
-    require(position.x in 0 until BOARD_SIZE && position.y in 0 until BOARD_SIZE) {
-        "Position $position is outside the board"
-    }
-    return position.y * BOARD_SIZE + position.x
+internal fun Position.toCell(): Int {
+    require(x in 0 until BOARD_SIZE && y in 0 until BOARD_SIZE) { "Position $this is outside the board" }
+    return y * BOARD_SIZE + x
 }
 
 internal fun positionOf(cell: Int): Position {

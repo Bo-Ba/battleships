@@ -11,7 +11,6 @@ import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult
 import java.time.Clock
-import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -130,17 +129,5 @@ class GameLogTest {
         val text = output.toString()
         check(text.endsWith("\n")) { "Log does not end with a line feed: $text" }
         return text.removeSuffix("\n").split("\n")
-    }
-
-    private class SteppingClock(private var next: Instant, private val zone: ZoneId) : Clock() {
-        override fun getZone(): ZoneId = zone
-
-        override fun withZone(zone: ZoneId): Clock = SteppingClock(next, zone)
-
-        override fun instant(): Instant {
-            val current = next
-            next = next.plus(Duration.ofMillis(1))
-            return current
-        }
     }
 }

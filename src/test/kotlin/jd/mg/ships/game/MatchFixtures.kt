@@ -8,6 +8,7 @@ import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
 import kotlin.random.Random
 import kotlin.test.fail
+import kotlin.time.Duration
 
 internal val FLEET_ONE = listOf(
     ShipPlacement(5, Position(9, 3), VERTICAL),
@@ -62,6 +63,7 @@ internal data class PlaceShipCall(val ownFleet: List<ShipPlacement>, val remaini
 internal class ScriptedBot(
     placements: List<Reply<ShipPlacement>>,
     shots: List<Reply<Position>> = emptyList(),
+    private val reactToResult: (Shot) -> Unit = {},
 ) : Bot {
     private val pendingPlacements = ArrayDeque(placements)
     private val pendingShots = ArrayDeque(shots)
@@ -83,6 +85,7 @@ internal class ScriptedBot(
 
     override fun onShotResult(shot: Shot) {
         shotResults += shot
+        reactToResult(shot)
     }
 }
 
@@ -100,9 +103,19 @@ internal class FixedCoin(private val result: Boolean) : Random() {
     override fun nextBoolean(): Boolean = result
 }
 
+internal class FakeClock {
+    var nanos = 0L
+        private set
+
+    fun advanceBy(duration: Duration) {
+        nanos += duration.inWholeNanoseconds
+    }
+}
+
 internal fun matchBetween(
     playerOne: Bot,
     playerTwo: Bot,
     recorder: EventRecorder,
     coin: Random = FixedCoin(true),
-): Match = Match(playerOne, playerTwo, coin, nanoTime = { 0L }, recorder)
+    clock: FakeClock = FakeClock(),
+): Match = Match(playerOne, playerTwo, coin, nanoTime = { clock.nanos }, recorder)

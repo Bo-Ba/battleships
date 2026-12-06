@@ -2,9 +2,13 @@ package jd.mg.ships.game
 
 import jd.mg.ships.tournament.api.Bot
 import jd.mg.ships.tournament.api.ShipPlacement
+import jd.mg.ships.tournament.api.Shot
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.nanoseconds
 
 private const val INVALID_MOVES_TO_LOSE = 3
+private val MOVE_TIME_LIMIT = 500.milliseconds
 
 internal val Player.opponent: Player
     get() = when (this) {
@@ -69,7 +73,9 @@ internal class Match(
             when (move) {
                 is Outcome.Completed -> {
                     listener.onEvent(MatchEvent.ShotFired(shooter, move.value))
-                    bot.onShotResult(move.value)
+                    if (!deliverResult(bot, move.value)) {
+                        return MatchEvent.MatchEnded(shooter.opponent, EndReason.BOT_FAILURE)
+                    }
                     if (target.allSunk) return MatchEvent.MatchEnded(shooter, EndReason.ALL_SHIPS_SUNK)
                 }
                 is Outcome.Forfeited -> return MatchEvent.MatchEnded(shooter.opponent, move.reason)
@@ -82,7 +88,11 @@ internal class Match(
 
     private fun <T : Any, R : Any> requestMove(ask: () -> T, accept: (T) -> R?): Outcome<R> {
         repeat(INVALID_MOVES_TO_LOSE) {
-            val accepted = answerOrNull(ask)?.let(accept)
+            val startedAt = nanoTime()
+            val answer = answerOrNull(ask)
+            val elapsed = (nanoTime() - startedAt).nanoseconds
+            if (elapsed > MOVE_TIME_LIMIT) return Outcome.Forfeited(EndReason.TIME_LIMIT)
+            val accepted = answer?.let(accept)
             if (accepted != null) return Outcome.Completed(accepted)
         }
         return Outcome.Forfeited(EndReason.INVALID_MOVES)
@@ -93,6 +103,14 @@ internal class Match(
             ask()
         } catch (e: Exception) {
             null
+        }
+
+    private fun deliverResult(bot: Bot, shot: Shot): Boolean =
+        try {
+            bot.onShotResult(shot)
+            true
+        } catch (e: Exception) {
+            false
         }
 
     private fun botOf(player: Player): Bot =

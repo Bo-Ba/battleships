@@ -9,7 +9,7 @@ internal data class OpponentKnowledge(
     val misses: CellSet = CellSet.EMPTY,
     val unresolvedHits: CellSet = CellSet.EMPTY,
     val sunkCells: CellSet = CellSet.EMPTY,
-    val remainingSizes: List<Int> = FLEET_SHIP_SIZES,
+    val remainingSizes: List<Int> = GameRules.SHIP_SIZES,
 ) {
     fun updatedWith(shot: Shot): OpponentKnowledge =
         when (shot.result) {

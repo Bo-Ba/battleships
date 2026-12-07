@@ -1,8 +1,8 @@
 package jd.mg.ships
 
 import jd.mg.ships.bot.AdmiralBot
-import jd.mg.ships.bot.FLEET_SHIP_SIZES
 import jd.mg.ships.bot.FleetPlanner
+import jd.mg.ships.bot.GameRules
 import jd.mg.ships.bot.STOPPED_CLOCK
 import jd.mg.ships.game.Board
 import jd.mg.ships.game.EndReason
@@ -44,7 +44,7 @@ class AdmiralBotMatchTest {
         rounds.flatten().forEach { played ->
             assertEquals(EndReason.ALL_SHIPS_SUNK, played.endReason, "seed ${played.seed}")
             for ((player, bot) in played.bots) {
-                assertEquals(FLEET_SHIP_SIZES.size, bot.placeShipCalls, "seed ${played.seed}: ships of $player")
+                assertEquals(GameRules.SHIP_SIZES.size, bot.placeShipCalls, "seed ${played.seed}: ships of $player")
                 assertEquals(played.shotsFiredBy(player), bot.chooseShotCalls, "seed ${played.seed}: shots of $player")
             }
         }
@@ -69,11 +69,11 @@ class AdmiralBotMatchTest {
         lines.zip(types).forEach { (line, type) ->
             assertTrue(linePatterns[type]?.matches(line) == true, "unexpected log line: $line")
         }
-        val shots = types.drop(FLEET_SHIP_SIZES.size).takeWhile { it == "shot" || it == "enemy-shot" }
-        val gameOverIndex = FLEET_SHIP_SIZES.size + shots.size
-        assertEquals(FLEET_SHIP_SIZES.map { "place-ship" }, types.take(FLEET_SHIP_SIZES.size))
+        val shots = types.drop(GameRules.SHIP_SIZES.size).takeWhile { it == "shot" || it == "enemy-shot" }
+        val gameOverIndex = GameRules.SHIP_SIZES.size + shots.size
+        assertEquals(GameRules.SHIP_SIZES.map { "place-ship" }, types.take(GameRules.SHIP_SIZES.size))
         assertTrue(shots.zipWithNext().all { (earlier, later) -> earlier != later }, "shots do not alternate: $shots")
-        assertEquals(listOf("game-over") + FLEET_SHIP_SIZES.map { "enemy-ship" }, types.drop(gameOverIndex))
+        assertEquals(listOf("game-over") + GameRules.SHIP_SIZES.map { "enemy-ship" }, types.drop(gameOverIndex))
         val lastShot = lines[gameOverIndex - 1]
         assertTrue("result=sunk" in lastShot, "the last shot does not sink: $lastShot")
         val (result, totalShots, enemyTotalShots) = gameOverPattern.matchEntire(lines[gameOverIndex])!!.destructured
@@ -90,7 +90,7 @@ class AdmiralBotMatchTest {
     }
 
     private fun shotsToSinkFleet(seed: Int): Int {
-        val board = Board(FleetPlanner(Random(seed), nanoTime = STOPPED_CLOCK).plan(emptyList(), FLEET_SHIP_SIZES))
+        val board = Board(FleetPlanner(Random(seed), nanoTime = STOPPED_CLOCK).plan(emptyList(), GameRules.SHIP_SIZES))
         val bot = AdmiralBot(Random(seed + 1000))
         var shots = 0
         while (!board.allSunk) {

@@ -13,11 +13,6 @@ class FleetRulesTest {
     private val fullFleetSizes = listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2)
 
     @Test
-    fun `the fleet has one 5, two 4, three 3 and four 2 cell ships`() {
-        assertEquals(fullFleetSizes, FleetRules.SHIP_SIZES)
-    }
-
-    @Test
     fun `a ship inside the board is valid`() {
         assertEquals(Accepted, verdictOnEmptyBoard(ShipPlacement(3, Position(4, 4), HORIZONTAL)))
     }

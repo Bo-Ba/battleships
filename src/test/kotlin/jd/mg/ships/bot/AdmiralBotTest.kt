@@ -44,10 +44,10 @@ class AdmiralBotTest {
     @Test
     fun `the ten ships the bot places are one drawn layout`() {
         repeat(20) { seed ->
-            val fleet = placeRemaining(AdmiralBot(Random(seed), STOPPED_CLOCK), emptyList(), FLEET_SHIP_SIZES)
+            val fleet = placeRemaining(AdmiralBot(Random(seed), STOPPED_CLOCK), emptyList(), GameRules.SHIP_SIZES)
 
             assertEquals(
-                FleetPlanner(Random(seed), nanoTime = STOPPED_CLOCK).plan(emptyList(), FLEET_SHIP_SIZES),
+                FleetPlanner(Random(seed), nanoTime = STOPPED_CLOCK).plan(emptyList(), GameRules.SHIP_SIZES),
                 fleet,
                 "seed $seed",
             )
@@ -59,9 +59,9 @@ class AdmiralBotTest {
         repeat(20) { seed ->
             val bot = AdmiralBot(Random(seed), clockAdvancingBy(PLAN_TIME_LIMIT_NANOS))
 
-            val fleet = placeRemaining(bot, emptyList(), FLEET_SHIP_SIZES)
+            val fleet = placeRemaining(bot, emptyList(), GameRules.SHIP_SIZES)
 
-            val oneByOne = FleetPlanner(Random(seed), maxAttempts = 0).plan(emptyList(), FLEET_SHIP_SIZES)
+            val oneByOne = FleetPlanner(Random(seed), maxAttempts = 0).plan(emptyList(), GameRules.SHIP_SIZES)
             assertEquals(oneByOne, fleet, "seed $seed")
         }
     }
@@ -70,7 +70,7 @@ class AdmiralBotTest {
     fun `a rejected ship is drawn again`() {
         val drawnAgain = (0 until 20).any { seed ->
             val bot = AdmiralBot(Random(seed))
-            bot.placeShip(emptyList(), FLEET_SHIP_SIZES) != bot.placeShip(emptyList(), FLEET_SHIP_SIZES)
+            bot.placeShip(emptyList(), GameRules.SHIP_SIZES) != bot.placeShip(emptyList(), GameRules.SHIP_SIZES)
         }
 
         assertTrue(drawnAgain, "the bot offered the rejected ship again for every seed")
@@ -80,13 +80,13 @@ class AdmiralBotTest {
     fun `the fleet placed after a rejection is legal`() {
         repeat(20) { seed ->
             val bot = AdmiralBot(Random(seed))
-            val carrier = bot.placeShip(emptyList(), FLEET_SHIP_SIZES)
-            val remainingSizes = FLEET_SHIP_SIZES - carrier.size
+            val carrier = bot.placeShip(emptyList(), GameRules.SHIP_SIZES)
+            val remainingSizes = GameRules.SHIP_SIZES - carrier.size
             val rejected = bot.placeShip(listOf(carrier), remainingSizes)
 
             val fleet = placeRemaining(bot, listOf(carrier), remainingSizes)
 
-            assertEquals(FLEET_SHIP_SIZES, fleet.map { it.size }, "seed $seed")
+            assertEquals(GameRules.SHIP_SIZES, fleet.map { it.size }, "seed $seed")
             assertNoOverlapOrSharedEdge(fleet, "seed $seed after rejecting $rejected")
         }
     }

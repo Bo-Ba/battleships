@@ -11,11 +11,6 @@ import kotlin.test.assertFalse
 
 class PlacementsTest {
     @Test
-    fun `the fleet has one 5, two 4, three 3 and four 2 cell ships`() {
-        assertEquals(listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2), FLEET_SHIP_SIZES)
-    }
-
-    @Test
     fun `the catalog holds every placement of every ship size`() {
         assertEquals(180, PlacementCatalog.forSize(2).size)
         assertEquals(160, PlacementCatalog.forSize(3).size)

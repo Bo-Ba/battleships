@@ -37,7 +37,7 @@ internal class Match(
     private fun placeFleet(player: Player): Outcome<List<ShipPlacement>> {
         val bot = botOf(player)
         val fleet = mutableListOf<ShipPlacement>()
-        val remainingSizes = FleetRules.SHIP_SIZES.toMutableList()
+        val remainingSizes = GameRules.SHIP_SIZES.toMutableList()
         while (remainingSizes.isNotEmpty()) {
             val move = requestMove(
                 ask = { bot.placeShip(fleet.toList(), remainingSizes.sortedDescending()) },

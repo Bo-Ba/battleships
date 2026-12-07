@@ -6,7 +6,7 @@ import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult
 
 private val ALL_POSITIONS: List<Position> =
-    (0 until BOARD_SIZE).flatMap { y -> (0 until BOARD_SIZE).map { x -> Position(x, y) } }
+    (0 until GameRules.BOARD_SIZE).flatMap { y -> (0 until GameRules.BOARD_SIZE).map { x -> Position(x, y) } }
 
 internal class Board(fleet: List<ShipPlacement>) {
     private val ships = fleet.map { Ship(it) }

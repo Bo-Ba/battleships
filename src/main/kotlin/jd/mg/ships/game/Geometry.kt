@@ -4,9 +4,7 @@ import jd.mg.ships.tournament.api.Direction
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 
-internal const val BOARD_SIZE = 10
-
-internal fun Position.isOnBoard(): Boolean = x in 0 until BOARD_SIZE && y in 0 until BOARD_SIZE
+internal fun Position.isOnBoard(): Boolean = x in 0 until GameRules.BOARD_SIZE && y in 0 until GameRules.BOARD_SIZE
 
 private val Position.positionsSharingAnEdge: List<Position>
     get() = listOf(Position(x - 1, y), Position(x + 1, y), Position(x, y - 1), Position(x, y + 1))

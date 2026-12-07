@@ -26,11 +26,12 @@ Kompiluje projekt i uruchamia wszystkie testy (około 10 s).
 ## Bot do turnieju
 
 - **Klasa:** `jd.mg.ships.bot.AdmiralBot`, z publicznym konstruktorem bez argumentów.
-- **Pliki do skopiowania:** cały katalog `src/main/kotlin/jd/mg/ships/bot/`, czyli 7 plików:
+- **Pliki do skopiowania:** cały katalog `src/main/kotlin/jd/mg/ships/bot/`, czyli 8 plików:
 
   | Plik | Zawartość |
   |---|---|
   | `AdmiralBot.kt` | klasa bota, jedyny publiczny typ pakietu |
+  | `GameRules.kt` | zasady gry: rozmiar planszy i skład floty |
   | `Cells.kt` | pola planszy i zbiór pól zapisany w dwóch liczbach `Long` |
   | `Placements.kt` | wszystkie 600 ustawień statków na planszy |
   | `OpponentKnowledge.kt` | wiedza o planszy przeciwnika |
@@ -140,7 +141,9 @@ Rozstrzygnięcia tam, gdzie zadanie zostawia swobodę:
 | `jd.mg.ships` (`Main.kt`) | złożenie całości |
 
 Silnik nie zna pakietu bota i ma własną geometrię statków, więc sprawdza bota
-niezależnie od jego kodu.
+niezależnie od jego kodu. Z tego samego powodu zasady gry (plansza 10 × 10
+i skład floty) są w dwóch obiektach `GameRules`: jednym w silniku i jednym
+w bocie, który musi dać się skopiować bez silnika.
 
 ## Testy
 

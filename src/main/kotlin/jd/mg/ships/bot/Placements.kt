@@ -4,8 +4,6 @@ import jd.mg.ships.tournament.api.Direction
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 
-internal val FLEET_SHIP_SIZES = listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2)
-
 internal class Placement(val ship: ShipPlacement) {
     init {
         require(ship.fitsOnBoard()) { "Ship $ship does not fit on the board" }
@@ -19,15 +17,15 @@ internal class Placement(val ship: ShipPlacement) {
 
 internal object PlacementCatalog {
     private val bySize: Map<Int, List<Placement>> =
-        FLEET_SHIP_SIZES.distinct().associateWith { placementsOfSize(it) }
+        GameRules.SHIP_SIZES.distinct().associateWith { placementsOfSize(it) }
 
     fun forSize(size: Int): List<Placement> =
         requireNotNull(bySize[size]) { "The fleet has no ship of size $size" }
 
     private fun placementsOfSize(size: Int): List<Placement> =
         Direction.values().flatMap { direction ->
-            (0 until BOARD_SIZE).flatMap { y ->
-                (0 until BOARD_SIZE).map { x -> ShipPlacement(size, Position(x, y), direction) }
+            (0 until GameRules.BOARD_SIZE).flatMap { y ->
+                (0 until GameRules.BOARD_SIZE).map { x -> ShipPlacement(size, Position(x, y), direction) }
             }
         }
             .filter { it.fitsOnBoard() }

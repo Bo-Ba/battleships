@@ -20,9 +20,9 @@ class FleetPlannerTest {
     @Test
     fun `a planned fleet has every ship on the board with no overlap and no shared edge`() {
         repeat(200) { seed ->
-            val ships = FleetPlanner(Random(seed)).plan(emptyList(), FLEET_SHIP_SIZES)
+            val ships = FleetPlanner(Random(seed)).plan(emptyList(), GameRules.SHIP_SIZES)
 
-            assertEquals(FLEET_SHIP_SIZES, ships.map { it.size }, "seed $seed")
+            assertEquals(GameRules.SHIP_SIZES, ships.map { it.size }, "seed $seed")
             assertLegalLayout(ships, "seed $seed")
         }
     }
@@ -31,14 +31,14 @@ class FleetPlannerTest {
     fun `ships come largest first whatever the order of the requested sizes`() {
         val ships = FleetPlanner(Random(1)).plan(emptyList(), listOf(2, 3, 5, 2, 4, 3, 2, 4, 3, 2))
 
-        assertEquals(FLEET_SHIP_SIZES, ships.map { it.size })
+        assertEquals(GameRules.SHIP_SIZES, ships.map { it.size })
     }
 
     @Test
     fun `the same seed gives the same layout`() {
         assertEquals(
-            FleetPlanner(Random(42), nanoTime = STOPPED_CLOCK).plan(emptyList(), FLEET_SHIP_SIZES),
-            FleetPlanner(Random(42), nanoTime = STOPPED_CLOCK).plan(emptyList(), FLEET_SHIP_SIZES),
+            FleetPlanner(Random(42), nanoTime = STOPPED_CLOCK).plan(emptyList(), GameRules.SHIP_SIZES),
+            FleetPlanner(Random(42), nanoTime = STOPPED_CLOCK).plan(emptyList(), GameRules.SHIP_SIZES),
         )
     }
 
@@ -46,7 +46,7 @@ class FleetPlannerTest {
     fun `ships sit on the outer ring as often as in a uniformly drawn layout`() {
         val planner = FleetPlanner(Random(2026), nanoTime = STOPPED_CLOCK)
 
-        val meanRingCells = (1..1000).map { ringCellCount(planner.plan(emptyList(), FLEET_SHIP_SIZES)) }.average()
+        val meanRingCells = (1..1000).map { ringCellCount(planner.plan(emptyList(), GameRules.SHIP_SIZES)) }.average()
 
         assertTrue(meanRingCells in 13.0..14.0, "mean ship cells on the outer ring: $meanRingCells")
     }
@@ -54,9 +54,9 @@ class FleetPlannerTest {
     @Test
     fun `the sequential fallback plans a legal fleet`() {
         repeat(200) { seed ->
-            val ships = FleetPlanner(Random(seed), maxAttempts = 0).plan(emptyList(), FLEET_SHIP_SIZES)
+            val ships = FleetPlanner(Random(seed), maxAttempts = 0).plan(emptyList(), GameRules.SHIP_SIZES)
 
-            assertEquals(FLEET_SHIP_SIZES, ships.map { it.size }, "seed $seed")
+            assertEquals(GameRules.SHIP_SIZES, ships.map { it.size }, "seed $seed")
             assertLegalLayout(ships, "seed $seed")
         }
     }
@@ -66,8 +66,8 @@ class FleetPlannerTest {
         val outOfTime = FleetPlanner(Random(7), nanoTime = clockAdvancingBy(PLAN_TIME_LIMIT_NANOS))
 
         assertEquals(
-            FleetPlanner(Random(7), maxAttempts = 0).plan(emptyList(), FLEET_SHIP_SIZES),
-            outOfTime.plan(emptyList(), FLEET_SHIP_SIZES),
+            FleetPlanner(Random(7), maxAttempts = 0).plan(emptyList(), GameRules.SHIP_SIZES),
+            outOfTime.plan(emptyList(), GameRules.SHIP_SIZES),
         )
     }
 
@@ -103,7 +103,7 @@ class FleetPlannerTest {
     fun `the slowest of many seeded plans stays within the time budget`() {
         val slowestMillis = (0 until 500).maxOf { seed ->
             val start = System.nanoTime()
-            FleetPlanner(Random(seed)).plan(emptyList(), FLEET_SHIP_SIZES)
+            FleetPlanner(Random(seed)).plan(emptyList(), GameRules.SHIP_SIZES)
             millisSince(start)
         }
 
@@ -112,9 +112,9 @@ class FleetPlannerTest {
 
     private fun millisToExhaustEveryAttempt(): Double {
         val start = System.nanoTime()
-        val ships = FleetPlanner(AlwaysZeroRandom).plan(emptyList(), FLEET_SHIP_SIZES)
+        val ships = FleetPlanner(AlwaysZeroRandom).plan(emptyList(), GameRules.SHIP_SIZES)
         val elapsedMillis = millisSince(start)
-        assertEquals(FLEET_SHIP_SIZES, ships.map { it.size })
+        assertEquals(GameRules.SHIP_SIZES, ships.map { it.size })
         assertLegalLayout(ships, "always-zero random")
         return elapsedMillis
     }

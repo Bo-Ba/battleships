@@ -2,21 +2,20 @@ package jd.mg.ships.bot
 
 import jd.mg.ships.tournament.api.Position
 
-internal const val BOARD_SIZE = 10
-internal const val CELL_COUNT = BOARD_SIZE * BOARD_SIZE
+internal const val CELL_COUNT = GameRules.BOARD_SIZE * GameRules.BOARD_SIZE
 
 private const val WORD_BITS = 64
 
 internal fun Position.toCell(): Int {
     require(isOnBoard()) { "Position $this is outside the board" }
-    return y * BOARD_SIZE + x
+    return y * GameRules.BOARD_SIZE + x
 }
 
-internal fun Position.isOnBoard(): Boolean = x in 0 until BOARD_SIZE && y in 0 until BOARD_SIZE
+internal fun Position.isOnBoard(): Boolean = x in 0 until GameRules.BOARD_SIZE && y in 0 until GameRules.BOARD_SIZE
 
 internal fun positionOf(cell: Int): Position {
     requireCell(cell)
-    return Position(cell % BOARD_SIZE, cell / BOARD_SIZE)
+    return Position(cell % GameRules.BOARD_SIZE, cell / GameRules.BOARD_SIZE)
 }
 
 internal data class CellSet(val low: Long, val high: Long) {

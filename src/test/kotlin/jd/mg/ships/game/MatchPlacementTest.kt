@@ -123,7 +123,7 @@ class MatchPlacementTest {
         matchBetween(vandal, ScriptedBot(replies(FLEET_TWO), FORFEITED_SHOTS), recorder).play()
 
         assertEquals((0 until 10).map { FLEET_ONE.take(it) }, vandal.calls.map { it.ownFleet })
-        assertEquals((0 until 10).map { FleetRules.SHIP_SIZES.drop(it) }, vandal.calls.map { it.remainingShipSizes })
+        assertEquals((0 until 10).map { GameRules.SHIP_SIZES.drop(it) }, vandal.calls.map { it.remainingShipSizes })
         assertEquals(FLEET_ONE.map { ShipPlaced(Player.ONE, it) }, recorder.events.take(10))
     }
 

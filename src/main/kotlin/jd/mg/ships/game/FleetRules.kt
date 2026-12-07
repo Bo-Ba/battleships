@@ -10,8 +10,6 @@ internal sealed interface PlacementVerdict {
 }
 
 internal object FleetRules {
-    val SHIP_SIZES: List<Int> = listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2)
-
     fun judge(
         ship: ShipPlacement,
         acceptedShips: List<ShipPlacement>,

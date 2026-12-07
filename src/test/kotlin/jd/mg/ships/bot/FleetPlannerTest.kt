@@ -37,14 +37,14 @@ class FleetPlannerTest {
     @Test
     fun `the same seed gives the same layout`() {
         assertEquals(
-            FleetPlanner(Random(42)).plan(emptyList(), FLEET_SHIP_SIZES),
-            FleetPlanner(Random(42)).plan(emptyList(), FLEET_SHIP_SIZES),
+            FleetPlanner(Random(42), nanoTime = STOPPED_CLOCK).plan(emptyList(), FLEET_SHIP_SIZES),
+            FleetPlanner(Random(42), nanoTime = STOPPED_CLOCK).plan(emptyList(), FLEET_SHIP_SIZES),
         )
     }
 
     @Test
     fun `ships sit on the outer ring as often as in a uniformly drawn layout`() {
-        val planner = FleetPlanner(Random(2026))
+        val planner = FleetPlanner(Random(2026), nanoTime = STOPPED_CLOCK)
 
         val meanRingCells = (1..1000).map { ringCellCount(planner.plan(emptyList(), FLEET_SHIP_SIZES)) }.average()
 
@@ -59,6 +59,16 @@ class FleetPlannerTest {
             assertEquals(FLEET_SHIP_SIZES, ships.map { it.size }, "seed $seed")
             assertLegalLayout(ships, "seed $seed")
         }
+    }
+
+    @Test
+    fun `a plan that runs out of time places the ships one by one`() {
+        val outOfTime = FleetPlanner(Random(7), nanoTime = clockAdvancingBy(PLAN_TIME_LIMIT_NANOS))
+
+        assertEquals(
+            FleetPlanner(Random(7), maxAttempts = 0).plan(emptyList(), FLEET_SHIP_SIZES),
+            outOfTime.plan(emptyList(), FLEET_SHIP_SIZES),
+        )
     }
 
     @Test

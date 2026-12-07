@@ -6,10 +6,10 @@ import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
 import kotlin.random.Random
 
-class AdmiralBot internal constructor(random: Random) : Bot {
+class AdmiralBot internal constructor(random: Random, nanoTime: () -> Long = System::nanoTime) : Bot {
     constructor() : this(Random.Default)
 
-    private val fleetPlanner = FleetPlanner(random)
+    private val fleetPlanner = FleetPlanner(random, nanoTime = nanoTime)
     private val shotStrategy: ShotStrategy = DensityShotStrategy(random)
     private var plannedShips: List<ShipPlacement> = emptyList()
     private var knowledge = OpponentKnowledge()

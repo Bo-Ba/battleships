@@ -44,9 +44,25 @@ class AdmiralBotTest {
     @Test
     fun `the ten ships the bot places are one drawn layout`() {
         repeat(20) { seed ->
-            val fleet = placeRemaining(AdmiralBot(Random(seed)), emptyList(), FLEET_SHIP_SIZES)
+            val fleet = placeRemaining(AdmiralBot(Random(seed), STOPPED_CLOCK), emptyList(), FLEET_SHIP_SIZES)
 
-            assertEquals(FleetPlanner(Random(seed)).plan(emptyList(), FLEET_SHIP_SIZES), fleet, "seed $seed")
+            assertEquals(
+                FleetPlanner(Random(seed), nanoTime = STOPPED_CLOCK).plan(emptyList(), FLEET_SHIP_SIZES),
+                fleet,
+                "seed $seed",
+            )
+        }
+    }
+
+    @Test
+    fun `a bot out of time still places its fleet one ship at a time`() {
+        repeat(20) { seed ->
+            val bot = AdmiralBot(Random(seed), clockAdvancingBy(PLAN_TIME_LIMIT_NANOS))
+
+            val fleet = placeRemaining(bot, emptyList(), FLEET_SHIP_SIZES)
+
+            val oneByOne = FleetPlanner(Random(seed), maxAttempts = 0).plan(emptyList(), FLEET_SHIP_SIZES)
+            assertEquals(oneByOne, fleet, "seed $seed")
         }
     }
 

@@ -39,7 +39,8 @@ Kompiluje projekt i uruchamia wszystkie testy (około 10 s).
   | `FleetPlanner.kt` | losowanie rozmieszczenia floty |
 
 - **Zależności:** tylko kontrakt `jd.mg.ships.tournament.api` (`Bot.kt`) i biblioteka
-  standardowa Kotlina. Pilnuje tego test `ArchitectureTest`.
+  standardowa Kotlina. Pilnuje tego test `ArchitectureTest`. Na potrzeby limitu
+  czasu losowania floty bot czyta też zegar JVM (`System.nanoTime`).
 - **Wersja Kotlina:** kod bota nie używa nowszych elementów języka (między innymi
   `sealed interface`, `enum.entries`, `..<`, `kotlin.time`), żeby skompilował się
   także starszym kompilatorem. Tego też pilnuje `ArchitectureTest`. Dodatkowo
@@ -81,6 +82,9 @@ przeciwnik nie ma wzorca, który mógłby wykorzystać.
 - Jedno losowanie robi najwyżej 500 tysięcy prób. Potem, w około 1,5% losowań
   całej floty, ustawia statki po kolei od największego, każdy losowo wśród
   pasujących ustawień.
+- Losowanie ma też limit czasu 250 ms. Po jego przekroczeniu, na przykład na
+  wolnym lub mocno ograniczonym procesorze, bot od razu ustawia statki po kolei.
+  Na zwykłym sprzęcie losowanie kończy się dużo wcześniej.
 - Bot losuje układ raz, przy pierwszym wywołaniu `placeShip`, i pamięta statki
   jeszcze niewydane. Każde wywołanie wydaje statek o pierwszym z pozostałych
   rozmiarów.
@@ -95,6 +99,11 @@ najwolniejszy ruch trwał około 14 ms i było to losowanie floty w pierwszym
 wywołaniu `placeShip`. Kolejne statki bot wydaje z pamięci. Pierwsze
 wywołanie na zimnej JVM trwało zwykle około 18 ms, a w najgorszym przypadku
 (500 tysięcy prób i ustawianie po kolei) około 35 ms.
+
+Zachowanie na słabszym procesorze sprawdzono w Dockerze z ograniczonym CPU
+(zimna JVM z jednym procesorem, 11 partii na poziom). Wszystkie ruchy mieściły się w 500 ms
+od 0,35 rdzenia Apple M4 Pro w górę. Bez limitu czasu losowania potrzebne było
+0,45 rdzenia.
 
 ### Rozszerzanie
 
@@ -135,7 +144,7 @@ niezależnie od jego kodu.
 
 ## Testy
 
-139 testów, między innymi:
+144 testy, między innymi:
 
 - Przykładowa partia z zadania (`docs/games_log.log`), rozegrana tymi samymi
   ruchami przez silnik i log, daje plik identyczny co do bajta.

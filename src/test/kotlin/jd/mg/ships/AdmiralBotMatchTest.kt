@@ -3,6 +3,7 @@ package jd.mg.ships
 import jd.mg.ships.bot.AdmiralBot
 import jd.mg.ships.bot.FLEET_SHIP_SIZES
 import jd.mg.ships.bot.FleetPlanner
+import jd.mg.ships.bot.STOPPED_CLOCK
 import jd.mg.ships.game.Board
 import jd.mg.ships.game.EndReason
 import jd.mg.ships.game.EventRecorder
@@ -89,7 +90,7 @@ class AdmiralBotMatchTest {
     }
 
     private fun shotsToSinkFleet(seed: Int): Int {
-        val board = Board(FleetPlanner(Random(seed)).plan(emptyList(), FLEET_SHIP_SIZES))
+        val board = Board(FleetPlanner(Random(seed), nanoTime = STOPPED_CLOCK).plan(emptyList(), FLEET_SHIP_SIZES))
         val bot = AdmiralBot(Random(seed + 1000))
         var shots = 0
         while (!board.allSunk) {

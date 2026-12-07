@@ -5,19 +5,34 @@ import kotlin.random.Random
 
 private const val MAX_SEQUENTIAL_RESTARTS = 1000
 
-internal class FleetPlanner(private val random: Random, private val maxAttempts: Int = 500_000) {
+private const val ATTEMPTS_BETWEEN_CLOCK_READS = 1024
+
+internal const val PLAN_TIME_LIMIT_NANOS = 250_000_000L
+
+internal class FleetPlanner(
+    private val random: Random,
+    private val maxAttempts: Int = 500_000,
+    private val nanoTime: () -> Long = System::nanoTime,
+) {
 
     fun plan(placed: List<ShipPlacement>, sizes: List<Int>): List<ShipPlacement> {
+        val startedAt = nanoTime()
         val blocked = placed.fold(CellSet.EMPTY) { cells, ship -> cells + Placement(ship).footprint }
         val candidatesPerShip = sizes.sortedDescending().map { PlacementCatalog.forSize(it) }
-        val placements = drawUniformly(blocked, candidatesPerShip) ?: placeSequentially(blocked, candidatesPerShip)
+        val placements =
+            drawUniformly(blocked, candidatesPerShip, startedAt) ?: placeSequentially(blocked, candidatesPerShip)
         checkNotNull(placements) { "No legal layout of ship sizes $sizes beside $placed" }
         return placements.map { it.ship }
     }
 
-    private fun drawUniformly(blocked: CellSet, candidatesPerShip: List<List<Placement>>): List<Placement>? {
+    private fun drawUniformly(
+        blocked: CellSet,
+        candidatesPerShip: List<List<Placement>>,
+        startedAt: Long,
+    ): List<Placement>? {
         val picks = IntArray(candidatesPerShip.size)
-        attempts@ for (attempt in 1..maxAttempts) {
+        attempts@ for (attempt in 0 until maxAttempts) {
+            if (attempt % ATTEMPTS_BETWEEN_CLOCK_READS == 0 && isOutOfTime(startedAt)) return null
             var blockedLow = blocked.low
             var blockedHigh = blocked.high
             for (index in candidatesPerShip.indices) {
@@ -32,6 +47,8 @@ internal class FleetPlanner(private val random: Random, private val maxAttempts:
         }
         return null
     }
+
+    private fun isOutOfTime(startedAt: Long): Boolean = nanoTime() - startedAt >= PLAN_TIME_LIMIT_NANOS
 
     private fun placeSequentially(blocked: CellSet, candidatesPerShip: List<List<Placement>>): List<Placement>? {
         repeat(MAX_SEQUENTIAL_RESTARTS) {

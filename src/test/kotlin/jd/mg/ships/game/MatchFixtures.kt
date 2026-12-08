@@ -36,6 +36,10 @@ internal val FLEET_TWO = listOf(
     ShipPlacement(2, Position(3, 0), HORIZONTAL),
 )
 
+internal val ONE_DESTROYER_AT_NINE_ZERO = FLEET_ONE.single { it.position == Position(9, 0) }
+
+internal val TWO_DESTROYER_AT_NINE_FOUR = FLEET_TWO.single { it.position == Position(9, 4) }
+
 internal val OFF_BOARD = Position(-1, -1)
 
 internal val ALL_POSITIONS_ROW_BY_ROW = (0 until 10).flatMap { y -> (0 until 10).map { x -> Position(x, y) } }
@@ -56,7 +60,7 @@ internal typealias Reply<T> = () -> T
 
 internal fun <T> replies(values: List<T>): List<Reply<T>> = values.map { value -> { value } }
 
-internal val FORFEITED_SHOTS: List<Reply<Position>> = replies(List(3) { OFF_BOARD })
+internal val FORFEIT_BY_INVALID_SHOTS: List<Reply<Position>> = replies(List(3) { OFF_BOARD })
 
 internal data class PlaceShipCall(val ownFleet: List<ShipPlacement>, val remainingShipSizes: List<Int>)
 

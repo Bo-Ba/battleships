@@ -15,37 +15,59 @@ class ArchitectureTest {
     @Test
     fun `guard reads the main sources`() {
         listOf("bot", "game", "log").forEach { packageDir ->
-            assertTrue(sources(packageDir).isNotEmpty(), "no sources found under $sourceRoot/$packageDir")
+            // when
+            val sources = sources(packageDir)
+
+            // then
+            assertTrue(sources.isNotEmpty(), "no sources found under $sourceRoot/$packageDir")
         }
     }
 
     @Test
     fun `bot imports only the contract and the Kotlin standard library`() {
+        // when
         val outside = importLines("bot").filterNot { line ->
             line.startsWith("import jd.mg.ships.tournament.api.") || line.startsWith("import kotlin.")
         }
 
+        // then
         assertEquals(emptyList(), outside)
     }
 
     @Test
     fun `bot names no Java or local engine types`() {
-        assertEquals(emptyList(), linesContaining("bot", listOf("java.", "javax.", "jd.mg.ships.game", "jd.mg.ships.log")))
+        // when
+        val violations = linesContaining("bot", listOf("java.", "javax.", "jd.mg.ships.game", "jd.mg.ships.log"))
+
+        // then
+        assertEquals(emptyList(), violations)
     }
 
     @Test
     fun `bot uses no language feature that an old Kotlin compiler rejects`() {
-        assertEquals(emptyList(), linesContaining("bot", tooNewForOldCompilers))
+        // when
+        val violations = linesContaining("bot", tooNewForOldCompilers)
+
+        // then
+        assertEquals(emptyList(), violations)
     }
 
     @Test
     fun `engine depends on neither the bot nor the log`() {
-        assertEquals(emptyList(), linesContaining("game", listOf("jd.mg.ships.bot", "jd.mg.ships.log")))
+        // when
+        val violations = linesContaining("game", listOf("jd.mg.ships.bot", "jd.mg.ships.log"))
+
+        // then
+        assertEquals(emptyList(), violations)
     }
 
     @Test
     fun `log does not depend on the bot`() {
-        assertEquals(emptyList(), linesContaining("log", listOf("jd.mg.ships.bot")))
+        // when
+        val violations = linesContaining("log", listOf("jd.mg.ships.bot"))
+
+        // then
+        assertEquals(emptyList(), violations)
     }
 
     private fun sources(packageDir: String): List<File> =

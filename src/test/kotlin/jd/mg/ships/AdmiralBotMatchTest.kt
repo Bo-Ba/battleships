@@ -41,6 +41,7 @@ class AdmiralBotMatchTest {
 
     @Test
     fun `seeded matches end with every ship sunk and no rejected move`() {
+        // then
         rounds.flatten().forEach { played ->
             assertEquals(EndReason.ALL_SHIPS_SUNK, played.endReason, "seed ${played.seed}")
             for ((player, bot) in played.bots) {
@@ -52,18 +53,23 @@ class AdmiralBotMatchTest {
 
     @Test
     fun `the slowest move of the best of three identical rounds stays within the time budget`() {
+        // when
         val slowestMoveMillis = rounds.minOf { round -> round.maxOf { it.slowestMoveMillis } }
 
+        // then
         assertTrue(slowestMoveMillis < moveTimeBudgetMillis, "the slowest move took $slowestMoveMillis ms")
     }
 
     @Test
     fun `the log of a real match has the shape of the sample log`() {
+        // given
         val output = StringBuilder()
         val log = GameLog(SteppingClock(Instant.parse("2026-12-06T10:00:00Z"), ZoneOffset.UTC), output)
 
+        // when
         Match(AdmiralBot(Random(7)), AdmiralBot(Random(8)), Random(7), System::nanoTime, log).play()
 
+        // then
         val lines = output.toString().removeSuffix("\n").split("\n")
         val types = lines.map { it.substringAfter(" ").substringBefore(":") }
         lines.zip(types).forEach { (line, type) ->
@@ -84,8 +90,10 @@ class AdmiralBotMatchTest {
 
     @Test
     fun `the bot sinks a uniformly drawn fleet in 51 to 54 shots on average`() {
+        // when
         val meanShots = (0 until 300).map { seed -> shotsToSinkFleet(seed) }.average()
 
+        // then
         assertTrue(meanShots in 51.0..54.5, "mean shots to sink a fleet: $meanShots")
     }
 

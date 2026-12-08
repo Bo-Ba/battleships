@@ -29,23 +29,29 @@ class GameLogTest {
 
     @Test
     fun `player one's ship is written as a place-ship line when it is placed`() {
+        // when
         log.onEvent(ShipPlaced(Player.ONE, ownShip))
 
+        // then
         assertEquals("19:59:48.680 place-ship: size=5 pos=(9,3) dir=vertical\n", output.toString())
     }
 
     @Test
     fun `player two's ship is not written when it is placed`() {
+        // when
         log.onEvent(ShipPlaced(Player.TWO, firstEnemyShip))
 
+        // then
         assertEquals("", output.toString())
     }
 
     @Test
     fun `player one's shot is a shot line and player two's shot is an enemy-shot line`() {
+        // when
         log.onEvent(ShotFired(Player.ONE, miss))
         log.onEvent(ShotFired(Player.TWO, hit))
 
+        // then
         assertEquals(
             listOf(
                 "19:59:48.680 shot: pos=(0,2) result=miss",
@@ -57,29 +63,41 @@ class GameLogTest {
 
     @Test
     fun `game-over shows a win with the shots fired by each player`() {
+        // given
         repeat(3) { log.onEvent(ShotFired(Player.ONE, miss)) }
         repeat(2) { log.onEvent(ShotFired(Player.TWO, hit)) }
+
+        // when
         log.onEvent(MatchEnded(Player.ONE, EndReason.ALL_SHIPS_SUNK))
 
+        // then
         assertEquals("19:59:48.685 game-over: result=win total-shots=3 enemy-total-shots=2", lines().last())
     }
 
     @Test
     fun `game-over shows a loss when player two wins`() {
+        // given
         log.onEvent(ShotFired(Player.ONE, miss))
+
+        // when
         log.onEvent(MatchEnded(Player.TWO, EndReason.TIME_LIMIT))
 
+        // then
         assertEquals("19:59:48.681 game-over: result=loss total-shots=1 enemy-total-shots=0", lines().last())
     }
 
     @Test
     fun `enemy ships follow game-over in the order they were placed`() {
+        // given
         log.onEvent(ShipPlaced(Player.TWO, firstEnemyShip))
         log.onEvent(ShipPlaced(Player.ONE, ownShip))
         log.onEvent(ShipPlaced(Player.TWO, secondEnemyShip))
         log.onEvent(ShotFired(Player.ONE, miss))
+
+        // when
         log.onEvent(MatchEnded(Player.TWO, EndReason.ALL_SHIPS_SUNK))
 
+        // then
         assertEquals(
             listOf(
                 "19:59:48.680 place-ship: size=5 pos=(9,3) dir=vertical",
@@ -94,10 +112,14 @@ class GameLogTest {
 
     @Test
     fun `a forfeit during placement reports no shots and the enemy ships placed so far`() {
+        // given
         log.onEvent(ShipPlaced(Player.ONE, ownShip))
         log.onEvent(ShipPlaced(Player.TWO, firstEnemyShip))
+
+        // when
         log.onEvent(MatchEnded(Player.TWO, EndReason.INVALID_MOVES))
 
+        // then
         assertEquals(
             listOf(
                 "19:59:48.680 place-ship: size=5 pos=(9,3) dir=vertical",
@@ -110,18 +132,23 @@ class GameLogTest {
 
     @Test
     fun `timestamps are the local time in the clock's zone`() {
+        // given
         val warsawClock = Clock.fixed(Instant.parse("2026-11-19T18:59:48.680Z"), ZoneId.of("Europe/Warsaw"))
         val warsawOutput = StringBuilder()
 
+        // when
         GameLog(warsawClock, warsawOutput).onEvent(ShotFired(Player.ONE, miss))
 
+        // then
         assertEquals("19:59:48.680 shot: pos=(0,2) result=miss\n", warsawOutput.toString())
     }
 
     @Test
     fun `replaying the sample match reproduces the sample log byte for byte`() {
+        // when
         SampleLog.events.forEach(log::onEvent)
 
+        // then
         assertEquals(SampleLog.text, output.toString())
     }
 

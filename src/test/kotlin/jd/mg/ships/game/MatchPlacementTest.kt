@@ -18,11 +18,14 @@ class MatchPlacementTest {
 
     @Test
     fun `player one places its whole fleet first and ships are placed in acceptance order`() {
-        val one = ScriptedBot(replies(FLEET_ONE), FORFEITED_SHOTS)
-        val two = ScriptedBot(replies(FLEET_TWO), FORFEITED_SHOTS)
+        // given
+        val one = ScriptedBot(replies(FLEET_ONE), FORFEIT_BY_INVALID_SHOTS)
+        val two = ScriptedBot(replies(FLEET_TWO), FORFEIT_BY_INVALID_SHOTS)
 
+        // when
         matchBetween(one, two, recorder).play()
 
+        // then
         assertEquals(
             FLEET_ONE.map { ShipPlaced(Player.ONE, it) } + FLEET_TWO.map { ShipPlaced(Player.TWO, it) },
             recorder.events.take(20),
@@ -31,11 +34,15 @@ class MatchPlacementTest {
 
     @Test
     fun `every call gets the accepted ships and the remaining sizes in descending order`() {
+        // given
         val smallestFirst = FLEET_ONE.reversed()
-        val one = ScriptedBot(replies(smallestFirst), FORFEITED_SHOTS)
+        val one = ScriptedBot(replies(smallestFirst), FORFEIT_BY_INVALID_SHOTS)
+        val two = ScriptedBot(replies(FLEET_TWO), FORFEIT_BY_INVALID_SHOTS)
 
-        matchBetween(one, ScriptedBot(replies(FLEET_TWO), FORFEITED_SHOTS), recorder).play()
+        // when
+        matchBetween(one, two, recorder).play()
 
+        // then
         assertEquals(
             listOf(
                 listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2),
@@ -56,12 +63,17 @@ class MatchPlacementTest {
 
     @Test
     fun `an invalid ship is asked for again and a valid ship resets the count`() {
-        val script = listOf(outOfBounds, outOfBounds, FLEET_ONE[0], FLEET_ONE[0], unavailableSize, FLEET_ONE[1]) +
+        // given
+        val (carrier, battleship) = FLEET_ONE
+        val script = listOf(outOfBounds, outOfBounds, carrier, carrier, unavailableSize, battleship) +
             FLEET_ONE.drop(2)
-        val one = ScriptedBot(replies(script), FORFEITED_SHOTS)
+        val one = ScriptedBot(replies(script), FORFEIT_BY_INVALID_SHOTS)
+        val two = ScriptedBot(replies(FLEET_TWO), FORFEIT_BY_INVALID_SHOTS)
 
-        matchBetween(one, ScriptedBot(replies(FLEET_TWO), FORFEITED_SHOTS), recorder).play()
+        // when
+        matchBetween(one, two, recorder).play()
 
+        // then
         assertEquals(14, one.placeShipCalls.size)
         assertEquals(
             FLEET_ONE.map { ShipPlaced(Player.ONE, it) } + FLEET_TWO.map { ShipPlaced(Player.TWO, it) },
@@ -71,11 +83,14 @@ class MatchPlacementTest {
 
     @Test
     fun `three invalid ships in a row from player one lose the match before player two places`() {
+        // given
         val one = ScriptedBot(replies(listOf(outOfBounds, unavailableSize, outOfBounds)))
         val two = ScriptedBot(replies(FLEET_TWO))
 
+        // when
         val ended = matchBetween(one, two, recorder).play()
 
+        // then
         assertEquals(MatchEnded(Player.TWO, EndReason.INVALID_MOVES), ended)
         assertEquals(listOf<MatchEvent>(ended), recorder.events)
         assertEquals(emptyList(), two.placeShipCalls)
@@ -83,45 +98,62 @@ class MatchPlacementTest {
 
     @Test
     fun `three invalid ships in a row from player two lose the match`() {
+        // given
+        val carrier = FLEET_TWO.first()
         val overlapping = ShipPlacement(4, Position(0, 5), VERTICAL)
-        val two = ScriptedBot(replies(listOf(FLEET_TWO[0], overlapping, overlapping, overlapping)))
+        val one = ScriptedBot(replies(FLEET_ONE))
+        val two = ScriptedBot(replies(listOf(carrier, overlapping, overlapping, overlapping)))
 
-        val ended = matchBetween(ScriptedBot(replies(FLEET_ONE)), two, recorder).play()
+        // when
+        val ended = matchBetween(one, two, recorder).play()
 
+        // then
         assertEquals(MatchEnded(Player.ONE, EndReason.INVALID_MOVES), ended)
         assertEquals(
-            FLEET_ONE.map { ShipPlaced(Player.ONE, it) } + ShipPlaced(Player.TWO, FLEET_TWO[0]) + ended,
+            FLEET_ONE.map { ShipPlaced(Player.ONE, it) } + ShipPlaced(Player.TWO, carrier) + ended,
             recorder.events,
         )
     }
 
     @Test
     fun `an exception from placeShip counts as an invalid move`() {
+        // given
         val one = ScriptedBot(listOf(failing, { outOfBounds }, failing))
+        val two = ScriptedBot(replies(FLEET_TWO))
 
-        val ended = matchBetween(one, ScriptedBot(replies(FLEET_TWO)), recorder).play()
+        // when
+        val ended = matchBetween(one, two, recorder).play()
 
+        // then
         assertEquals(MatchEnded(Player.TWO, EndReason.INVALID_MOVES), ended)
         assertEquals(3, one.placeShipCalls.size)
     }
 
     @Test
     fun `an error from placeShip counts as an invalid move`() {
+        // given
         val crashing: Reply<ShipPlacement> = { throw NotImplementedError("bot bug") }
         val one = ScriptedBot(listOf(crashing, crashing, crashing))
+        val two = ScriptedBot(replies(FLEET_TWO))
 
-        val ended = matchBetween(one, ScriptedBot(replies(FLEET_TWO)), recorder).play()
+        // when
+        val ended = matchBetween(one, two, recorder).play()
 
+        // then
         assertEquals(MatchEnded(Player.TWO, EndReason.INVALID_MOVES), ended)
         assertEquals(3, one.placeShipCalls.size)
     }
 
     @Test
     fun `changing the lists a bot receives does not change the engine's view`() {
+        // given
         val vandal = ListClearingBot(FLEET_ONE)
+        val two = ScriptedBot(replies(FLEET_TWO), FORFEIT_BY_INVALID_SHOTS)
 
-        matchBetween(vandal, ScriptedBot(replies(FLEET_TWO), FORFEITED_SHOTS), recorder).play()
+        // when
+        matchBetween(vandal, two, recorder).play()
 
+        // then
         assertEquals((0 until 10).map { FLEET_ONE.take(it) }, vandal.calls.map { it.ownFleet })
         assertEquals((0 until 10).map { GameRules.SHIP_SIZES.drop(it) }, vandal.calls.map { it.remainingShipSizes })
         assertEquals(FLEET_ONE.map { ShipPlaced(Player.ONE, it) }, recorder.events.take(10))
